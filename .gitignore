@@ -19,3 +19,5 @@ npm-debug.log*
 *.njsproj
 *.sln
 *.sw?
+dist-native
+release

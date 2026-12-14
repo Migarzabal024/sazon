@@ -14,16 +14,17 @@ Los tres están conectados: producir una receta **descuenta stock**; una compra
 registrada con su precio **actualiza el costo** de la receta; y al cotizar un
 pedido Sazón te avisa **qué insumos te faltan** y cuánto costaría reponerlos.
 
-Es de **uso local, sin usuario ni contraseña**: abrís y trabajás. Es **instalable en la computadora**
-(Chrome/Edge) y funciona **sin conexión**.
+Es una **aplicación de escritorio y de celular** (Windows, Mac, Linux y Android),
+de **uso local, sin usuario ni contraseña**: la instalás, abrís y trabajás, y
+funciona **sin conexión**.
 
 > **Estado: MVP funcional.** SPA en **TypeScript + Vite + Bootstrap 5**,
 > desplegada automáticamente en **GitHub Pages**. Todavía no tiene backend: los
 > datos se guardan en el navegador de tu equipo (ver
 > [Estado y limitaciones](#estado-y-limitaciones)).
 
-🔗 **App en vivo:** https://migarzabal024.github.io/sazon/
-*(se publica sola en cada push a `main` — ver [Despliegue](#despliegue))*
+⬇️ **Descargas:** https://github.com/Migarzabal024/sazon/releases/latest
+🌐 **Versión web de prueba:** https://migarzabal024.github.io/sazon/
 
 <p align="center">
   <img src="screenshots/12-inicio.png" width="860" alt="Inicio con los tres pilares">
@@ -33,10 +34,11 @@ Es de **uso local, sin usuario ni contraseña**: abrís y trabajás. Es **instal
 
 ## Tabla de contenidos
 
-- [Instalarla en tu computadora](#instalarla-en-tu-computadora)
+- [Descargar e instalar](#descargar-e-instalar)
 - [Instructivo de uso](#instructivo-de-uso)
 - [Cómo correr el proyecto](#cómo-correr-el-proyecto)
-- [Despliegue](#despliegue)
+- [Publicar una versión nueva](#publicar-una-versión-nueva-instaladores)
+- [Despliegue de la versión web](#despliegue-de-la-versión-web)
 - [Arquitectura y stack técnico](#arquitectura-y-stack-técnico)
 - [Estructura del repo](#estructura-del-repo)
 - [Cómo funciona el cálculo](#cómo-funciona-el-cálculo)
@@ -45,18 +47,21 @@ Es de **uso local, sin usuario ni contraseña**: abrís y trabajás. Es **instal
 
 ---
 
-## Instalarla en tu computadora
+## Descargar e instalar
 
-Sazón es una **PWA** (aplicación web progresiva): se instala como un programa
-más, con su ícono y su ventana propia.
+Entrá a **[Releases](https://github.com/Migarzabal024/sazon/releases/latest)** y bajá el archivo para tu equipo:
 
-1. Abrí https://migarzabal024.github.io/sazon/ en **Google Chrome** o **Microsoft Edge**.
-2. Hacé clic en **«Instalar app»** (menú lateral), o en el
-   ícono de instalar que aparece a la derecha de la barra de direcciones.
-3. Listo: la app queda en tu escritorio / menú de inicio y abre sin conexión.
+| Sistema | Archivo | Cómo instalar |
+|---|---|---|
+| 🪟 **Windows** | `Sazon-Instalador-Windows-x.y.z.exe` | Doble clic y seguí el asistente. También hay una versión `Portable` que no se instala. Si Windows muestra «protegió su PC», elegí *Más información → Ejecutar de todas formas* (la app no está firmada digitalmente). |
+| 🍎 **Mac** | `Sazon-x.y.z-Mac-arm64.dmg` (Apple Silicon: M1 o posterior) o `-x64.dmg` (Intel) | Abrí el `.dmg` y arrastrá Sazón a Aplicaciones. La primera vez: clic derecho sobre la app → *Abrir*. |
+| 🐧 **Linux** | `Sazon-x.y.z-Linux-x86_64.AppImage` o `.deb` | AppImage: `chmod +x` y ejecutarlo. Debian/Ubuntu: `sudo apt install ./Sazon-….deb`. |
+| 🤖 **Android** | `Sazon-x.y.z-Android.apk` | Descargalo en el celular y abrilo. Android pedirá permitir «instalar apps de origen desconocido» para tu navegador o gestor de archivos. |
+| 📱 **iPhone / iPad** | — | Apple solo permite instalar apps descargadas desde la App Store (requiere cuenta de desarrollador paga). Mientras tanto, abrí la versión web en Safari → *Compartir → Agregar a pantalla de inicio*. |
 
-> Los datos se guardan en el navegador con el que instalaste la app. Para
-> usar otro equipo hace falta el backend (ver [Roadmap](#roadmap)).
+> Los datos quedan guardados **dentro de cada instalación** (en esa computadora
+> o ese celular). No se sincronizan entre dispositivos todavía (ver
+> [Roadmap](#roadmap)).
 
 ---
 
@@ -148,15 +153,36 @@ git clone https://github.com/Migarzabal024/sazon.git
 cd sazon
 npm install
 
-npm run dev       # servidor de desarrollo con recarga en vivo
-npm run build     # build de producción a dist/
-npm run preview   # sirve el build de dist/ localmente, tal como queda publicado
+npm run dev            # versión web con recarga en vivo
+npm run desktop        # compila y abre la app de escritorio (Electron)
+npm run dist:desktop   # genera el instalador de TU sistema en release/
+npm run build:native && npx cap sync android   # prepara el proyecto Android
+npx cap open android   # ábrelo en Android Studio para generar/ejecutar el APK
 ```
 
 ---
 
-## Despliegue
+## Publicar una versión nueva (instaladores)
 
+Los instaladores se arman solos con GitHub Actions
+(`.github/workflows/release.yml`). Para publicar una versión:
+
+```bash
+# 1. subí el número de "version" en package.json (ej. 1.1.0) y commiteá
+git tag v1.1.0
+git push origin v1.1.0
+```
+
+El workflow compila en paralelo **Windows, Mac, Linux y Android** y publica
+todos los archivos en [Releases](https://github.com/Migarzabal024/sazon/releases).
+También se puede lanzar a mano desde la pestaña *Actions → Instaladores → Run workflow*
+(en ese caso deja los instaladores como artefactos descargables, sin crear release).
+
+La versión web de prueba se sigue publicando sola en GitHub Pages en cada push a `main`.
+
+---
+
+## Despliegue de la versión web
 El repo incluye un workflow de **GitHub Actions**
 (`.github/workflows/deploy.yml`) que en cada push a `main`:
 
@@ -180,6 +206,12 @@ dominio propio, hay que actualizar ese valor.
 ## Arquitectura y stack técnico
 
 - **TypeScript** de punta a punta, compilado y empaquetado con **Vite**.
+- **Electron** (`electron/main.cjs`) envuelve el build en una app de escritorio
+  para Windows/Mac/Linux, que se empaqueta con **electron-builder**. Sirve los
+  archivos con un protocolo propio (`app://`) para tener un origen estable.
+- **Capacitor** (`android/`) envuelve el mismo build en una app Android.
+- El build "native" (`vite build --mode native`) usa rutas relativas y **fuentes
+  incluidas en la app** (`@fontsource`), por eso funciona sin internet.
 - **Bootstrap 5** como framework de UI, pero **retemado con Sass** (no con el
   celeste por defecto): la paleta de marca (verde `#2F4B3C`, dorado
   `#C7962E`, crema `#F7F3EA`) y la tipografía (Fraunces + IBM Plex Sans) se
@@ -215,11 +247,16 @@ sazon/
 ├── vite.config.ts              # base: '/sazon/' para GitHub Pages
 ├── tsconfig.json
 ├── package.json
-├── .github/workflows/deploy.yml  # build + deploy automático a GitHub Pages
-├── public/
-│   ├── manifest.webmanifest    # PWA: nombre, íconos, modo standalone
-│   ├── sw.js                   # service worker (modo sin conexión)
-│   └── icons/                  # íconos 192/512/maskable
+├── .github/workflows/deploy.yml   # versión web en GitHub Pages
+├── .github/workflows/release.yml  # instaladores Win/Mac/Linux/Android en Releases
+├── electron/main.cjs           # app de escritorio (Windows/Mac/Linux)
+├── android/                    # proyecto Android (Capacitor)
+├── capacitor.config.json
+├── build/icon.png              # ícono para los instaladores
+├── public/                     # manifest y service worker de la versión web
+│   ├── manifest.webmanifest
+│   ├── sw.js
+│   └── icons/
 ├── src/
 │   ├── main.ts                 # punto de entrada: primer render + wireEvents
 │   ├── types.ts                # modelo de datos (Receta, Ingrediente, Config, etc.)
@@ -276,13 +313,10 @@ Este es un **prototipo funcional**, pensado para validar el producto antes de
 invertir en un backend propio. Concretamente:
 
 - Todas las recetas/ingredientes/cotizaciones se
-  guardan en el `localStorage` del navegador — **no viajan entre
-  dispositivos ni navegadores**, y se pierden si se borra el historial o se
-  usa una ventana privada que bloquea el almacenamiento (la app avisa si
-  esto último ocurre).
-- No hay cuentas ni contraseñas: quien abra la app en ese navegador ve esos datos.
+  guardan dentro de la app instalada (almacenamiento local) — **no viajan entre
+  dispositivos**, y se pierden si se desinstala la app borrando sus datos.
+- No hay cuentas ni contraseñas: quien abra la app en ese equipo ve esos datos.
 - No hay registro de ventas reales todavía (solo cotización/simulación).
-- La instalación como app guarda los datos en el navegador con el que se instaló.
 
 Ninguna de estas limitaciones afecta la lógica de costeo ni la experiencia
 de uso — son, a propósito, lo último que falta antes de pasar a un backend
@@ -290,12 +324,13 @@ real.
 
 ## Roadmap
 
-- [ ] Backend real (Supabase/Firebase) para cuentas accesibles desde
-      cualquier dispositivo.
 - [ ] Registro de ventas reales y comparación estimado vs. real.
 - [ ] Exportar cotizaciones como imagen/PDF para compartir con clientes.
 - [x] Control de stock de ingredientes (entradas, salidas, mínimos, reabastecer).
-- [x] App instalable en computadoras (PWA).
+- [x] App de escritorio (Windows/Mac/Linux) y Android descargables.
+- [ ] App de iPhone/iPad (requiere cuenta de desarrollador de Apple).
+- [ ] Copia de seguridad (exportar/importar datos) y sincronización entre dispositivos.
+- [ ] Instaladores firmados digitalmente (sin avisos de seguridad).
 - [ ] Escalado de recetas (recalcular todo al producir el doble o la mitad).
 - [ ] Roles de equipo (empleados con permisos limitados).
 - [ ] Modo oscuro.

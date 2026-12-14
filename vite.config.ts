@@ -1,7 +1,8 @@
 import { defineConfig } from 'vite';
 
-// Se publica en GitHub Pages bajo https://<usuario>.github.io/sazon/,
-// así que todos los assets deben resolverse con ese prefijo.
-export default defineConfig({
-  base: '/sazon/',
-});
+// - Build web (GitHub Pages): https://<usuario>.github.io/sazon/  -> base '/sazon/'
+// - Build "native" (Electron y Android/Capacitor): los archivos se abren desde el
+//   propio equipo, así que las rutas deben ser relativas -> base './'
+export default defineConfig(({ mode }) => ({
+  base: mode === 'native' ? './' : '/sazon/',
+}));

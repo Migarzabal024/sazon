@@ -1,0 +1,7 @@
+{
+  "appId": "com.sazon.app",
+  "appName": "Sazón",
+  "webDir": "dist-native",
+  "android": { "backgroundColor": "#F7F3EA" },
+  "server": { "androidScheme": "https" }
+}

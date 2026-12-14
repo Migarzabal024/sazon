@@ -1,21 +1,104 @@
 {
   "name": "sazon",
   "private": true,
-  "version": "0.0.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "vite",
     "build": "tsc && vite build",
-    "preview": "vite preview"
+    "build:native": "tsc && vite build --mode native --outDir dist-native",
+    "preview": "vite preview",
+    "desktop": "npm run build:native && electron .",
+    "dist:desktop": "npm run build:native && electron-builder"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.1",
+    "electron": "^45.7.0",
+    "electron-builder": "^26.18.0",
     "playwright": "^1.65.1",
     "sass": "^1.108.2",
     "typescript": "~7.0.2",
     "vite": "^8.3.6"
   },
   "dependencies": {
+    "@capacitor/android": "^9.2.0",
+    "@capacitor/core": "^9.2.0",
+    "@fontsource-variable/fraunces": "^5.3.2",
+    "@fontsource/ibm-plex-sans": "^5.3.1",
     "bootstrap": "^5.3.9",
     "bootstrap-icons": "^1.13.2"
+  },
+  "description": "Sazón — recetarios, cotización y control de stock para emprendedores gastronómicos",
+  "author": {
+    "name": "Sazón",
+    "email": "sazon@example.com"
+  },
+  "homepage": "https://github.com/Migarzabal024/sazon",
+  "main": "electron/main.cjs",
+  "build": {
+    "appId": "com.sazon.app",
+    "productName": "Sazón",
+    "copyright": "Sazón",
+    "directories": {
+      "output": "release",
+      "buildResources": "build"
+    },
+    "files": [
+      "dist-native/**/*",
+      "electron/**/*",
+      "package.json"
+    ],
+    "artifactName": "Sazon-${version}-${os}-${arch}.${ext}",
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        },
+        {
+          "target": "portable",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "shortcutName": "Sazón",
+      "artifactName": "Sazon-Instalador-Windows-${version}.${ext}"
+    },
+    "mac": {
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ],
+      "category": "public.app-category.business",
+      "icon": "build/icon.png",
+      "artifactName": "Sazon-${version}-Mac-${arch}.${ext}"
+    },
+    "linux": {
+      "target": [
+        "AppImage",
+        "deb"
+      ],
+      "category": "Office",
+      "icon": "build/icon.png",
+      "maintainer": "Sazón <sazon@example.com>",
+      "artifactName": "Sazon-${version}-Linux-${arch}.${ext}"
+    },
+    "portable": {
+      "artifactName": "Sazon-Portable-Windows-${version}.${ext}"
+    }
   }
 }

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Sazón</string>
+    <string name="title_activity_main">Sazón</string>
+    <string name="package_name">com.sazon.app</string>
+    <string name="custom_url_scheme">com.sazon.app</string>
+</resources>

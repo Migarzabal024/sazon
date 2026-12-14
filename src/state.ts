@@ -9,7 +9,7 @@ export const ONBOARDING_SLIDES: { icon: string; title: string; body: string }[] 
   { icon: 'bi-receipt-cutoff', title: 'Cotización', body: 'Registrá los precios de compra de tus materias primas e insumos (y de distintos proveedores), sumá tu mano de obra y obtené el precio de venta de cada pedido.' },
   { icon: 'bi-box-seam', title: 'Control de stock', body: 'Registrá entradas y salidas de tus insumos para saber qué tenés de verdad, recibir alertas de mínimo y armar tu lista de reabastecimiento.' },
   { icon: 'bi-diagram-3', title: 'Todo conectado', body: 'Cuando producís una receta, Sazón descuenta los insumos del stock. Cuando comprás, actualiza el precio de tus costos. Un dato, tres usos.' },
-  { icon: 'bi-pc-display', title: 'Instalala en tu computadora', body: 'Sazón se puede instalar como aplicación desde Chrome o Edge y funciona aunque se corte internet. Tus datos se guardan en tu equipo.' },
+  { icon: 'bi-pc-display', title: 'En tu computadora y en tu celular', body: 'Sazón se instala como aplicación en Windows, Mac, Linux y Android, y funciona sin internet. Tus datos se guardan en tu equipo.' },
 ];
 
 export type AuthScreen = 'onboarding' | 'auth';

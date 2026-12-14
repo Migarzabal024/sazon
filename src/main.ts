@@ -1,3 +1,8 @@
+import '@fontsource-variable/fraunces/index.css';
+import '@fontsource/ibm-plex-sans/400.css';
+import '@fontsource/ibm-plex-sans/500.css';
+import '@fontsource/ibm-plex-sans/600.css';
+import '@fontsource/ibm-plex-sans/700.css';
 import './styles/main.scss';
 import 'bootstrap-icons/font/bootstrap-icons.css';
 import { render } from './render';
@@ -20,7 +25,8 @@ window.addEventListener('appinstalled', () => {
 });
 if (window.matchMedia('(display-mode: standalone)').matches) state.installed = true;
 
-if ('serviceWorker' in navigator) {
+// En las apps de escritorio/celular (build "native") los archivos ya viven en el equipo: no hace falta SW.
+if ('serviceWorker' in navigator && !import.meta.env.VITE_NATIVE && location.protocol.startsWith('http')) {
   window.addEventListener('load', () => {
     navigator.serviceWorker.register(`${import.meta.env.BASE_URL}sw.js`).catch(() => { /* sin SW la app sigue funcionando */ });
   });

@@ -1,0 +1,88 @@
+name: Instaladores (Windows, Mac, Linux y Android)
+
+# Se dispara al crear un tag "v*" (por ejemplo v1.0.0) o a mano desde la pestaña Actions.
+# Compila los instaladores y los publica en la sección Releases del repo.
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  escritorio:
+    name: Escritorio (${{ matrix.nombre }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { os: windows-latest, nombre: Windows }
+          - { os: macos-latest, nombre: Mac }
+          - { os: ubuntu-latest, nombre: Linux }
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - run: npm ci
+      - name: Compilar y empaquetar
+        run: npm run dist:desktop
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+      - name: Reunir instaladores
+        shell: bash
+        run: |
+          mkdir out
+          cp release/*.exe release/*.dmg release/*.AppImage release/*.deb out/ 2>/dev/null || true
+          ls -la out
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-${{ matrix.nombre }}
+          path: out/*
+          if-no-files-found: error
+
+  android:
+    name: Android (APK)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm }
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: 21 }
+      - uses: android-actions/setup-android@v3
+      - run: npm ci
+      - run: npm run build:native
+      - run: npx cap sync android
+      - name: Compilar APK
+        working-directory: android
+        run: ./gradlew assembleDebug --no-daemon
+      - name: Renombrar APK
+        run: |
+          V=$(node -p "require('./package.json').version")
+          mkdir out
+          cp android/app/build/outputs/apk/debug/app-debug.apk "out/Sazon-$V-Android.apk"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador-Android
+          path: out/*
+          if-no-files-found: error
+
+  publicar:
+    name: Publicar release
+    needs: [escritorio, android]
+    if: startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/download-artifact@v4
+        with: { path: instaladores, pattern: instalador-*, merge-multiple: true }
+      - name: Crear release
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          ls -la instaladores
+          gh release create "$GITHUB_REF_NAME" instaladores/* \
+            --repo "$GITHUB_REPOSITORY" \
+            --title "Sazón ${GITHUB_REF_NAME}" \
+            --notes "Descargá el instalador para tu sistema: **Windows** (Instalador o Portable), **Mac** (.dmg, Intel o Apple Silicon), **Linux** (.AppImage o .deb) o **Android** (.apk). Instrucciones en el README."
