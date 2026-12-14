@@ -6,6 +6,11 @@ on:
   push:
     tags: ['v*']
   workflow_dispatch:
+    inputs:
+      publicar:
+        description: 'Publicar los instaladores en Releases (crea el tag vX.Y.Z según package.json)'
+        type: boolean
+        default: true
 
 permissions:
   contents: write
@@ -51,7 +56,8 @@ jobs:
         with: { node-version: 22, cache: npm }
       - uses: actions/setup-java@v4
         with: { distribution: temurin, java-version: 21 }
-      - uses: android-actions/setup-android@v3
+      - name: Aceptar licencias del SDK de Android (ya viene instalado en el runner)
+        run: yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --licenses > /dev/null || true
       - run: npm ci
       - run: npm run build:native
       - run: npx cap sync android
@@ -72,7 +78,7 @@ jobs:
   publicar:
     name: Publicar release
     needs: [escritorio, android]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: startsWith(github.ref, 'refs/tags/v') || inputs.publicar
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v4
@@ -82,7 +88,10 @@ jobs:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
           ls -la instaladores
-          gh release create "$GITHUB_REF_NAME" instaladores/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --title "Sazón ${GITHUB_REF_NAME}" \
+          if [[ "$GITHUB_REF" == refs/tags/v* ]]; then TAG="$GITHUB_REF_NAME"; else TAG="v$(echo instaladores/*Android.apk | sed -E 's/.*Sazon-([0-9.]+)-Android.apk/\1/')"; fi
+          echo "Tag: $TAG"
+          gh release delete "$TAG" --repo "$GITHUB_REPOSITORY" --yes --cleanup-tag 2>/dev/null || true
+          gh release create "$TAG" instaladores/* \
+            --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" \
+            --title "Sazón ${TAG}" --latest \
             --notes "Descargá el instalador para tu sistema: **Windows** (Instalador o Portable), **Mac** (.dmg, Intel o Apple Silicon), **Linux** (.AppImage o .deb) o **Android** (.apk). Instrucciones en el README."
