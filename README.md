@@ -14,13 +14,12 @@ Los tres están conectados: producir una receta **descuenta stock**; una compra
 registrada con su precio **actualiza el costo** de la receta; y al cotizar un
 pedido Sazón te avisa **qué insumos te faltan** y cuánto costaría reponerlos.
 
-Cada usuario tiene su propia cuenta y ve únicamente sus recetas, insumos,
-movimientos y presupuestos. Además es **instalable en la computadora**
+Es de **uso local, sin usuario ni contraseña**: abrís y trabajás. Es **instalable en la computadora**
 (Chrome/Edge) y funciona **sin conexión**.
 
 > **Estado: MVP funcional.** SPA en **TypeScript + Vite + Bootstrap 5**,
 > desplegada automáticamente en **GitHub Pages**. Todavía no tiene backend: los
-> datos se guardan en el navegador de cada usuario (ver
+> datos se guardan en el navegador de tu equipo (ver
 > [Estado y limitaciones](#estado-y-limitaciones)).
 
 🔗 **App en vivo:** https://migarzabal024.github.io/sazon/
@@ -52,7 +51,7 @@ Sazón es una **PWA** (aplicación web progresiva): se instala como un programa
 más, con su ícono y su ventana propia.
 
 1. Abrí https://migarzabal024.github.io/sazon/ en **Google Chrome** o **Microsoft Edge**.
-2. Iniciá sesión y hacé clic en **«Instalar app»** (menú lateral), o en el
+2. Hacé clic en **«Instalar app»** (menú lateral), o en el
    ícono de instalar que aparece a la derecha de la barra de direcciones.
 3. Listo: la app queda en tu escritorio / menú de inicio y abre sin conexión.
 
@@ -65,7 +64,7 @@ más, con su ícono y su ventana propia.
 
 ### 1. Instructivo de bienvenida
 
-Al abrir la app sin sesión aparece un carrusel de 6 pantallas que explica los
+La primera vez que abrís la app aparece un carrusel de 6 pantallas que explica los
 tres pilares y cómo se conectan. Se navega con la flechita (desliza de derecha
 a izquierda) o se puede saltar.
 
@@ -74,15 +73,14 @@ a izquierda) o se puede saltar.
   <img src="screenshots/02-onboarding-stock.png" width="420" alt="Instructivo: control de stock">
 </p>
 
-### 2. Crear tu cuenta
+### 2. Sin usuario ni contraseña
 
-Usuario y contraseña propios. Cada cuenta nace con **57 ingredientes básicos
-precargados** (harina, azúcar, sal, aceites, lácteos, condimentos…) sin precio,
-para que solo tengas que completar lo que pagás.
-
-<p align="center">
-  <img src="screenshots/03-crear-cuenta.png" width="420" alt="Crear cuenta">
-</p>
+Sazón es una app para usar **en tu propia computadora**, así que no pide
+registro ni inicio de sesión: al terminar el instructivo entrás directo a tu
+taller, y las veces siguientes la app abre sin pasos previos. Cada taller
+nace con **57 ingredientes básicos precargados** (harina, azúcar, sal,
+aceites, lácteos, condimentos…) sin precio, para que solo completes lo que
+pagás. El instructivo queda disponible en el botón **«Ver instructivo»** del menú.
 
 ### 3. 📦 Control de stock
 
@@ -277,12 +275,12 @@ El detalle completo de reglas de negocio, modelo de datos y flujos está en
 Este es un **prototipo funcional**, pensado para validar el producto antes de
 invertir en un backend propio. Concretamente:
 
-- El registro de usuarios y todas las recetas/ingredientes/cotizaciones se
+- Todas las recetas/ingredientes/cotizaciones se
   guardan en el `localStorage` del navegador — **no viajan entre
   dispositivos ni navegadores**, y se pierden si se borra el historial o se
   usa una ventana privada que bloquea el almacenamiento (la app avisa si
   esto último ocurre).
-- No hay recuperación de contraseña ni verificación de email.
+- No hay cuentas ni contraseñas: quien abra la app en ese navegador ve esos datos.
 - No hay registro de ventas reales todavía (solo cotización/simulación).
 - La instalación como app guarda los datos en el navegador con el que se instaló.
 

@@ -190,7 +190,13 @@ function onClick(e: Event): void {
       updateOnboardDOM(); break;
     case 'onboard-skip':
     case 'onboard-finish':
-      state.authScreen = 'auth'; state.onboardStep = 0; render(); break;
+      state.onboardStep = 0;
+      if (Object.keys(state.db.users).length === 0) {
+        // Primer uso: se crea el espacio de trabajo local, sin usuario ni contraseña.
+        createUser(state.db, 'Mi taller', '', uid);
+        logIn('Mi taller');
+      } else { state.authScreen = 'auth'; render(); }
+      break;
 
     // --- Tour (modal dentro de la app) ---------------------------------
     case 'open-tour':

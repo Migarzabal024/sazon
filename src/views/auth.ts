@@ -11,7 +11,7 @@ export function renderAuth(): string {
           <div class="text-center mb-4">
             <div class="onboard-icon mx-auto" style="background:rgba(47,75,60,.1);color:#2F4B3C;"><i class="bi bi-egg-fried"></i></div>
             <h1 class="brand-logo h3 mb-1">Sazón</h1>
-            <p class="text-muted small mb-0">Recetarios, cotización y control de stock</p>
+            <p class="text-muted small mb-0">Elegí con qué cuenta querés seguir</p>
           </div>
 
           ${!storageAvailable ? `
@@ -21,10 +21,6 @@ export function renderAuth(): string {
             </div>
           ` : ''}
 
-          <ul class="nav nav-pills nav-fill mb-4" role="tablist">
-            <li class="nav-item"><button type="button" class="nav-link ${isLogin ? 'active' : ''}" data-action="auth-tab-login">Iniciar sesión</button></li>
-            <li class="nav-item"><button type="button" class="nav-link ${!isLogin ? 'active' : ''}" data-action="auth-tab-registro">Crear cuenta</button></li>
-          </ul>
 
           ${state.authError ? `<div class="alert alert-danger py-2" role="alert">${esc(state.authError)}</div>` : ''}
 

@@ -15,9 +15,18 @@ export const ONBOARDING_SLIDES: { icon: string; title: string; body: string }[] 
 export type AuthScreen = 'onboarding' | 'auth';
 export type AuthMode = 'login' | 'registro';
 
+// Uso local: sin usuario ni contraseña. Si hay una sola cuenta (o ninguna, que se
+// crea al terminar el instructivo) se entra directo. Solo si quedaron varias
+// cuentas de versiones anteriores se muestra el selector de acceso.
+function autoSession(db: Database, saved: string | null): string | null {
+  const names = Object.keys(db.users);
+  if (saved && db.users[saved]) return saved;
+  return names.length === 1 ? names[0] : null;
+}
+
 class AppState {
   db: Database = loadDB();
-  session: string | null = loadSession();
+  session: string | null = autoSession(loadDB(), loadSession());
 
   // Solo se consulta una vez que hay sesión iniciada (ver render() en main.ts).
   view: ViewName = 'inicio';
@@ -29,7 +38,7 @@ class AppState {
   toastMsg: string | null = null;
   toastTimer: ReturnType<typeof setTimeout> | null = null;
 
-  authScreen: AuthScreen = !this.session ? 'onboarding' : 'auth';
+  authScreen: AuthScreen = Object.keys(this.db.users).length === 0 ? 'onboarding' : 'auth';
   onboardStep = 0;
   tourModalOpen = false;
   ui = {

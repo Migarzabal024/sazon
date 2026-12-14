@@ -33,7 +33,7 @@ export function renderInicio(): string {
     </div>`;
 
   return `
-    <h1 class="h3 mb-1">¡Hola, ${esc(state.session)}!</h1>
+    <h1 class="h3 mb-1">¡Hola! Este es tu taller</h1>
     <div class="alert alert-light border small mb-4"><i class="bi bi-hdd me-1"></i>${savedLine}</div>
 
     <div class="row g-3 mb-4">

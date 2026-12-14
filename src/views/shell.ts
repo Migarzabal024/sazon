@@ -38,8 +38,7 @@ export function renderShellChrome(contentHtml: string): string {
         <ul class="nav nav-pills flex-column gap-1 mb-auto">${navLinksHtml()}</ul>
         <div class="px-2 pt-3 border-top border-light border-opacity-25">
           ${installBtn()}
-          <div class="text-white-50 small mb-2 text-truncate"><i class="bi bi-person-circle me-1"></i>${esc(state.session)}</div>
-          <button type="button" class="btn btn-sm btn-outline-light w-100" data-action="logout"><i class="bi bi-box-arrow-right me-1"></i>Salir</button>
+          <button type="button" class="btn btn-sm btn-outline-light w-100" data-action="open-tour"><i class="bi bi-play-circle me-1"></i>Ver instructivo</button>
         </div>
       </aside>
 
@@ -49,8 +48,8 @@ export function renderShellChrome(contentHtml: string): string {
             <i class="bi bi-list fs-5"></i>
           </button>
           <span class="navbar-brand brand-logo mb-0 h6">${pageTitle()}</span>
-          <button type="button" class="btn btn-outline-light btn-sm" data-action="logout" aria-label="Salir">
-            <i class="bi bi-box-arrow-right"></i>
+          <button type="button" class="btn btn-outline-light btn-sm" data-action="open-tour" aria-label="Ver instructivo">
+            <i class="bi bi-question-circle"></i>
           </button>
         </nav>
 
@@ -76,7 +75,7 @@ export function renderShellChrome(contentHtml: string): string {
         <ul class="nav nav-pills flex-column gap-1">${navLinksHtml()}</ul>
         <div class="pt-3 mt-3 border-top border-light border-opacity-25">
           ${installBtn()}
-          <div class="text-white-50 small mb-2 text-truncate"><i class="bi bi-person-circle me-1"></i>${esc(state.session)}</div>
+          <button type="button" class="btn btn-sm btn-outline-light w-100" data-action="open-tour"><i class="bi bi-play-circle me-1"></i>Ver instructivo</button>
         </div>
       </div>
     </div>
