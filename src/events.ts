@@ -19,6 +19,7 @@ function resolveRoot(name: string | null | undefined): Record<string, unknown> |
   if (name === 'draft') return state.draft as unknown as Record<string, unknown>;
   if (name === 'config') return (currentUser()?.config ?? null) as unknown as Record<string, unknown>;
   if (name === 'cotizador') return state.cotizador as unknown as Record<string, unknown>;
+  if (name === 'ui') return state.ui as unknown as Record<string, unknown>;
   return null;
 }
 

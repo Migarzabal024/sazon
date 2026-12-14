@@ -97,6 +97,13 @@ que incluya ese ingrediente.
   <img src="screenshots/06-ingredientes-lista.png" width="760" alt="Listado de ingredientes cargados">
 </p>
 
+Cada cuenta nueva (y las ya existentes, una sola vez) arranca con **57 ingredientes
+básicos precargados** — harinas, azúcares, sal, agua, lácteos, condimentos,
+verduras, etc. — con el precio en cero para que cada uno complete lo que
+realmente paga. Los que todavía no tienen precio se marcan con "Sin precio", y
+hay un buscador para encontrarlos rápido. El catálogo vive en
+[`src/catalog.ts`](src/catalog.ts).
+
 Si más adelante cambia el precio de un ingrediente, alcanza con editarlo una
 vez: todas las recetas que lo usan recalculan su costo automáticamente.
 

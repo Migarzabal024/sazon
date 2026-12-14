@@ -1,5 +1,5 @@
 import type { Database, User, Draft, ViewName, Receta, Ingrediente, CostoIndirecto, ConfirmDeleteInfo } from './types';
-import { loadDB, loadSession } from './storage';
+import { loadDB, loadSession, migrateBaseIngredients } from './storage';
 import { CURRENCIES, uid as makeUid } from './utils';
 
 export const ONBOARDING_SLIDES: { icon: string; title: string; body: string }[] = [
@@ -32,6 +32,7 @@ class AppState {
   authScreen: AuthScreen = !this.session ? 'onboarding' : 'auth';
   onboardStep = 0;
   tourModalOpen = false;
+  ui = { ingFiltro: '' };
 
   cotizador = {
     recetaId: null as string | null,
@@ -44,6 +45,7 @@ class AppState {
 }
 
 export const state = new AppState();
+migrateBaseIngredients(state.db);
 
 export function uid(): string {
   return makeUid();

@@ -59,6 +59,7 @@ export interface UserConfig {
 
 export interface UserMeta {
   lastSavedAt?: number;
+  baseSeeded?: boolean;
 }
 
 export interface User {

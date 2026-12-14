@@ -2,6 +2,7 @@
 // bloquean el almacenamiento (modo privado, vistas restringidas, etc.).
 
 import type { Database, User, UserConfig } from './types';
+import { ensureBaseIngredients } from './catalog';
 
 const DB_KEY = 'sazon_db_v1';
 const SESSION_KEY = 'sazon_session_v1';
@@ -83,8 +84,16 @@ export function createUser(db: Database, username: string, password: string, uid
     recetas: [],
     costosIndirectos: [],
   };
+  ensureBaseIngredients(user);
   db.users[username] = user;
   saveDB(db, username);
 }
 
 storageAvailable = checkStorageAvailable();
+
+/** Cuentas creadas antes del catálogo base: se les agrega una sola vez. */
+export function migrateBaseIngredients(db: Database): void {
+  let changed = false;
+  for (const u of Object.values(db.users)) if (ensureBaseIngredients(u)) changed = true;
+  if (changed) saveDB(db, null);
+}

@@ -21,13 +21,19 @@ export function renderIngredientes(): string {
     return renderIngredienteForm(state.draft);
   }
 
-  const list = u.ingredientes;
+  const filtro = state.ui.ingFiltro.trim().toLowerCase();
+  const list = u.ingredientes.filter((i) => i.nombre.toLowerCase().includes(filtro));
+  const sinPrecio = u.ingredientes.filter((i) => !i.precioCompra).length;
   return `
     <div class="d-flex align-items-center justify-content-between mb-3">
       <h1 class="h3 mb-0">Ingredientes</h1>
       <button type="button" class="btn btn-success" data-action="ingrediente-new"><i class="bi bi-plus-lg me-1"></i>Nuevo ingrediente</button>
     </div>
-    ${list.length === 0 ? emptyState('bi-egg', 'Todavía no cargaste ningún ingrediente.') : `
+    ${sinPrecio > 0 ? `<div class="alert alert-warning py-2 small"><i class="bi bi-info-circle me-1"></i>Ya tenés ${u.ingredientes.length} ingredientes básicos precargados. <strong>${sinPrecio}</strong> todavía no tienen precio: completá el de los que uses para que el costo de tus recetas sea real.</div>` : ''}
+    <div data-bind-root="ui" class="mb-3">
+      <input type="search" class="form-control" data-bind="ingFiltro" value="${esc(state.ui.ingFiltro)}" placeholder="Buscar ingrediente...">
+    </div>
+    ${list.length === 0 ? emptyState('bi-egg', 'No hay ingredientes que coincidan.') : `
       <div class="table-responsive">
         <table class="table table-hover align-middle bg-white">
           <thead><tr>
@@ -38,7 +44,7 @@ export function renderIngredientes(): string {
               <tr>
                 <td>${esc(ing.nombre)}</td>
                 <td>${ing.cantidadCompra} ${UNIT_LABEL[ing.unidadCompra]}</td>
-                <td>${money(ing.precioCompra)}</td>
+                <td>${ing.precioCompra ? money(ing.precioCompra) : '<span class="badge text-bg-warning">Sin precio</span>'}</td>
                 <td>${costoBaseLabel(ing)}</td>
                 <td class="text-end">
                   <button type="button" class="btn btn-sm btn-outline-secondary" data-action="ingrediente-edit" data-id="${ing.id}"><i class="bi bi-pencil"></i></button>
