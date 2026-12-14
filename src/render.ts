@@ -7,10 +7,8 @@ import { renderShellChrome } from './views/shell';
 import { renderConfirmModal, renderToast } from './views/shared';
 import { renderInicio } from './views/inicio';
 import { renderRecetario } from './views/recetario';
-import { renderIngredientes } from './views/ingredientes';
-import { renderCostos } from './views/costos';
+import { renderStock } from './views/stock';
 import { renderCotizador } from './views/cotizador';
-import { renderRentabilidad } from './views/rentabilidad';
 import { renderConfig } from './views/config';
 
 function appEl(): HTMLElement {
@@ -21,10 +19,8 @@ function renderPage(): string {
   switch (state.view) {
     case 'inicio': return renderInicio();
     case 'recetario': return renderRecetario();
-    case 'ingredientes': return renderIngredientes();
-    case 'costos': return renderCostos();
     case 'cotizador': return renderCotizador();
-    case 'rentabilidad': return renderRentabilidad();
+    case 'stock': return renderStock();
     case 'config': return renderConfig();
     default: return renderInicio();
   }
@@ -82,6 +78,7 @@ export function render(): void {
 
 export function goto(view: ViewName): void {
   state.view = view;
+  state.ui.recetaVerId = null;
   state.draft = null;
   state.drawerOpen = false;
   render();

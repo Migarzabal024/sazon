@@ -68,6 +68,7 @@ export function defaultConfig(uid: () => string): UserConfig {
     margenDefault: 40,
     modoMargenDefault: 'costo',
     margenMinimo: 20,
+    costoHoraManoObra: 0,
     canales: [
       { id: uid(), nombre: 'Venta directa / efectivo', comision: 0 },
       { id: uid(), nombre: 'Mercado Pago', comision: 6 },
@@ -83,6 +84,9 @@ export function createUser(db: Database, username: string, password: string, uid
     ingredientes: [],
     recetas: [],
     costosIndirectos: [],
+    movimientos: [],
+    precios: [],
+    presupuestos: [],
   };
   ensureBaseIngredients(user);
   db.users[username] = user;
@@ -91,9 +95,27 @@ export function createUser(db: Database, username: string, password: string, uid
 
 storageAvailable = checkStorageAvailable();
 
-/** Cuentas creadas antes del catálogo base: se les agrega una sola vez. */
-export function migrateBaseIngredients(db: Database): void {
+/** Completa campos nuevos en cuentas creadas con versiones anteriores. */
+export function normalizeUser(u: User): boolean {
   let changed = false;
-  for (const u of Object.values(db.users)) if (ensureBaseIngredients(u)) changed = true;
+  const fix = <T,>(cond: boolean, fn: () => T): void => { if (cond) { fn(); changed = true; } };
+  fix(!u.movimientos, () => (u.movimientos = []));
+  fix(!u.precios, () => (u.precios = []));
+  fix(!u.presupuestos, () => (u.presupuestos = []));
+  fix(u.config.costoHoraManoObra === undefined, () => (u.config.costoHoraManoObra = 0));
+  for (const i of u.ingredientes) fix(i.stockMinimo === undefined, () => (i.stockMinimo = 0));
+  for (const r of u.recetas) {
+    fix(r.manoObraMin === undefined, () => (r.manoObraMin = 0));
+    fix(!r.anotaciones, () => (r.anotaciones = []));
+  }
+  return changed;
+}
+
+export function migrateDB(db: Database): void {
+  let changed = false;
+  for (const u of Object.values(db.users)) {
+    if (normalizeUser(u)) changed = true;
+    if (ensureBaseIngredients(u)) changed = true;
+  }
   if (changed) saveDB(db, null);
 }

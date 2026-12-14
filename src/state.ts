@@ -1,15 +1,15 @@
-import type { Database, User, Draft, ViewName, Receta, Ingrediente, CostoIndirecto, ConfirmDeleteInfo } from './types';
-import { loadDB, loadSession, migrateBaseIngredients } from './storage';
+import type { Database, User, Draft, ViewName, TabCot, TabStock, Receta, Ingrediente, CostoIndirecto, ConfirmDeleteInfo } from './types';
+import { loadDB, loadSession, migrateDB } from './storage';
 import { CURRENCIES, uid as makeUid } from './utils';
+import { recetaCostos } from './calc';
 
 export const ONBOARDING_SLIDES: { icon: string; title: string; body: string }[] = [
-  { icon: 'bi-stars', title: 'Bienvenido/a a Sazón', body: 'Tu recetario y el costeo de tu producción, en un solo lugar. Te mostramos rápido cómo funciona antes de empezar.' },
-  { icon: 'bi-egg-fried', title: 'Cargá tus ingredientes', body: 'Registrá lo que compraste (ej. harina, 1 kg, $1.200) y Sazón calcula solo el costo por gramo, mililitro o unidad.' },
-  { icon: 'bi-journal-richtext', title: 'Armá tu recetario', body: 'Cada receta guarda sus ingredientes, pasos, foto, tiempo de preparación y rendimiento — y calcula sola su costo de producción.' },
-  { icon: 'bi-credit-card-2-front', title: 'Sumá tus costos indirectos', body: 'Packaging, gas, mano de obra… asignalos a cada receta para conocer el costo real y completo de cada producto.' },
-  { icon: 'bi-receipt-cutoff', title: 'Cotizá tu precio de venta', body: 'Elegí cuánto querés ganar y el canal de venta: Sazón te sugiere el precio, ya descontando impuestos y comisiones.' },
-  { icon: 'bi-bar-chart-line', title: 'Mirá qué tan rentable es cada receta', body: 'El panel de Rentabilidad compara todas tus recetas y te avisa cuáles quedaron por debajo del margen que definiste.' },
-  { icon: 'bi-shield-check', title: 'Todo tuyo, siempre guardado', body: 'Creá tu cuenta con usuario y contraseña. La próxima vez que entres con ese mismo usuario en este navegador, vas a encontrar tu recetario tal como lo dejaste.' },
+  { icon: 'bi-stars', title: 'Bienvenido/a a Sazón', body: 'La herramienta de gestión para emprendedores y pequeños productores gastronómicos. Tres pilares: Recetarios, Cotización y Control de stock.' },
+  { icon: 'bi-journal-richtext', title: 'Recetarios', body: 'Cargá tus recetas con ingredientes, rendimiento, tiempos y pasos. Anotá cada modificación que hagas y mirá cuánto cuesta producirlas.' },
+  { icon: 'bi-receipt-cutoff', title: 'Cotización', body: 'Registrá los precios de compra de tus materias primas e insumos (y de distintos proveedores), sumá tu mano de obra y obtené el precio de venta de cada pedido.' },
+  { icon: 'bi-box-seam', title: 'Control de stock', body: 'Registrá entradas y salidas de tus insumos para saber qué tenés de verdad, recibir alertas de mínimo y armar tu lista de reabastecimiento.' },
+  { icon: 'bi-diagram-3', title: 'Todo conectado', body: 'Cuando producís una receta, Sazón descuenta los insumos del stock. Cuando comprás, actualiza el precio de tus costos. Un dato, tres usos.' },
+  { icon: 'bi-pc-display', title: 'Instalala en tu computadora', body: 'Sazón se puede instalar como aplicación desde Chrome o Edge y funciona aunque se corte internet. Tus datos se guardan en tu equipo.' },
 ];
 
 export type AuthScreen = 'onboarding' | 'auth';
@@ -32,7 +32,19 @@ class AppState {
   authScreen: AuthScreen = !this.session ? 'onboarding' : 'auth';
   onboardStep = 0;
   tourModalOpen = false;
-  ui = { ingFiltro: '' };
+  ui = {
+    ingFiltro: '',
+    movFiltro: '',
+    tabCot: 'cotizar' as TabCot,
+    tabStock: 'existencias' as TabStock,
+    recetaVerId: null as string | null,
+    lotes: 1,
+    precioIns: null as string | null,
+    nuevaNota: '',
+  };
+
+  installEvent: { prompt: () => Promise<void> } | null = null;
+  installed = false;
 
   cotizador = {
     recetaId: null as string | null,
@@ -41,11 +53,13 @@ class AppState {
     canalId: null as string | null,
     impuesto: null as number | null,
     precioManual: '' as string,
+    cantidad: 1,
+    cliente: '',
   };
 }
 
 export const state = new AppState();
-migrateBaseIngredients(state.db);
+migrateDB(state.db);
 
 export function uid(): string {
   return makeUid();
@@ -72,3 +86,13 @@ export function money(n: number | null | undefined): string {
 export function userRecetas(): Receta[] { return currentUser()?.recetas ?? []; }
 export function userIngredientes(): Ingrediente[] { return currentUser()?.ingredientes ?? []; }
 export function userCostos(): CostoIndirecto[] { return currentUser()?.costosIndirectos ?? []; }
+
+export function resetUi(): void {
+  state.ui = { ingFiltro: '', movFiltro: '', tabCot: 'cotizar', tabStock: 'existencias', recetaVerId: null, lotes: 1, precioIns: null, nuevaNota: '' };
+}
+
+/** Costos de una receta con la mano de obra configurada en la cuenta. */
+export function costosDe(r: Receta) {
+  const u = currentUser()!;
+  return recetaCostos(r, u.ingredientes, u.costosIndirectos, u.config.costoHoraManoObra);
+}

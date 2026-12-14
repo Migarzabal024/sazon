@@ -51,3 +51,7 @@ export function timeAgo(ts: number | undefined): string {
   const days = Math.floor(hrs / 24);
   return `hace ${days} día${days === 1 ? '' : 's'}`;
 }
+
+export function fechaHora(ts: number): string {
+  return new Date(ts).toLocaleString('es-AR', { day: '2-digit', month: '2-digit', year: '2-digit', hour: '2-digit', minute: '2-digit' });
+}

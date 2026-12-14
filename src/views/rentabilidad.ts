@@ -1,5 +1,5 @@
-import { currentUser, money } from '../state';
-import { recetaCostos, calcularCotizacion } from '../calc';
+import { currentUser, money, costosDe } from '../state';
+import { calcularCotizacion } from '../calc';
 import { esc, pct } from '../utils';
 import { emptyState } from './shared';
 
@@ -8,11 +8,11 @@ export function renderRentabilidad(): string {
   if (!u) return '';
 
   if (u.recetas.length === 0) {
-    return `<h1 class="h3 mb-3">Rentabilidad</h1>${emptyState('bi-bar-chart-line', 'Cargá recetas para ver el panel de rentabilidad.')}`;
+    return `${emptyState('bi-bar-chart-line', 'Cargá recetas para ver el panel de rentabilidad.')}`;
   }
 
   const filas = u.recetas.map((r) => {
-    const costos = recetaCostos(r, u.ingredientes, u.costosIndirectos);
+    const costos = costosDe(r);
     const resultado = calcularCotizacion({
       costoPorUnidad: costos.costoPorUnidad,
       margenPct: u.config.margenDefault,
@@ -27,7 +27,6 @@ export function renderRentabilidad(): string {
   const margenMinimo = u.config.margenMinimo / 100;
 
   return `
-    <h1 class="h3 mb-1">Rentabilidad</h1>
     <p class="text-muted">Ranking de tus recetas según el margen que obtendrías vendiendo al precio sugerido con tu margen por defecto (${u.config.margenDefault}%), sin descontar comisión de canal. Las que están por debajo de tu margen mínimo (${u.config.margenMinimo}%) se marcan en rojo.</p>
     <div class="row g-3">
       ${filas.map(({ receta, costos, resultado }) => {
@@ -59,7 +58,7 @@ export function renderRentabilidad(): string {
               ${bajoMinimo ? `<div class="alert alert-danger mt-2 mb-0 py-1 px-2 small d-inline-block"><i class="bi bi-exclamation-triangle me-1"></i>Por debajo del margen mínimo configurado.</div>` : ''}
             </div>
             <div class="card-footer bg-white text-end">
-              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="receta-edit" data-id="${receta.id}">Ver receta</button>
+              <button type="button" class="btn btn-sm btn-outline-secondary" data-action="receta-ver" data-id="${receta.id}">Ver receta</button>
             </div>
           </div>
         </div>

@@ -1,44 +1,41 @@
-# 🥄 Sazón — Recetario y costeo para emprendedores gastronómicos
+# 🥄 Sazón — Recetarios, cotización y control de stock para emprendedores gastronómicos
 
-**Sazón** es una app pensada para emprendedores gastronómicos: reposteros, cocineros,
-catering, food trucks y productores artesanales de alimentos. Combina en un solo
-lugar:
+**Sazón** es una app para emprendedores y pequeños productores gastronómicos
+(reposteros, cocineros, catering, food trucks, productores artesanales). Se
+apoya en **tres pilares** que trabajan conectados:
 
-- Un **recetario virtual** (ingredientes, pasos, fotos, tiempos, rendimiento).
-- El **cálculo automático del costo de producción** de cada receta.
-- Un **cotizador** que sugiere el precio de venta según el margen de ganancia
-  que el productor quiere obtener, descontando impuestos y comisiones de venta.
-- Un **panel de rentabilidad** para comparar qué recetas convienen más.
+| Pilar | Qué resuelve |
+|---|---|
+| 📖 **Recetarios** | Cargás y consultás tus recetas con sus ingredientes, el **rendimiento** que dan, tiempos y pasos. Podés **anotar modificaciones** de ingredientes, tiempos y todo lo de producción, y **producir un lote** directo desde la receta. |
+| 🧾 **Cotización** | Llevás los **precios de compra** de materias primas e insumos (con proveedor e historial, detectando el más barato) y la **mano de obra**. Con eso Sazón calcula el costo y **cotiza un pedido** con tu margen, impuestos y comisiones. |
+| 📦 **Control de stock** | Registrás **entradas y salidas** de insumos para tener siempre un registro real de lo que tenés, con **stock mínimo** y una **lista de reabastecimiento** con el costo estimado de reponer. |
 
-Cada usuario se registra con su propio usuario y contraseña, y ve únicamente
-sus propias recetas, ingredientes y cotizaciones.
+Los tres están conectados: producir una receta **descuenta stock**; una compra
+registrada con su precio **actualiza el costo** de la receta; y al cotizar un
+pedido Sazón te avisa **qué insumos te faltan** y cuánto costaría reponerlos.
 
-> **Estado del proyecto: MVP / prototipo funcional, ya pensado para producción.**
-> Todo lo descripto en este README funciona de verdad. Es una SPA construida con
-> **TypeScript + Vite + Bootstrap 5**, compilada a estáticos y desplegada
-> automáticamente en **GitHub Pages**. Lo que todavía no tiene es un backend
-> propio: los datos se guardan en el navegador de cada usuario (ver
+Cada usuario tiene su propia cuenta y ve únicamente sus recetas, insumos,
+movimientos y presupuestos. Además es **instalable en la computadora**
+(Chrome/Edge) y funciona **sin conexión**.
+
+> **Estado: MVP funcional.** SPA en **TypeScript + Vite + Bootstrap 5**,
+> desplegada automáticamente en **GitHub Pages**. Todavía no tiene backend: los
+> datos se guardan en el navegador de cada usuario (ver
 > [Estado y limitaciones](#estado-y-limitaciones)).
 
 🔗 **App en vivo:** https://migarzabal024.github.io/sazon/
 *(se publica sola en cada push a `main` — ver [Despliegue](#despliegue))*
 
+<p align="center">
+  <img src="screenshots/12-inicio.png" width="860" alt="Inicio con los tres pilares">
+</p>
+
 ---
 
 ## Tabla de contenidos
 
-- [Demo rápida](#demo-rápida)
+- [Instalarla en tu computadora](#instalarla-en-tu-computadora)
 - [Instructivo de uso](#instructivo-de-uso)
-  1. [Instructivo de bienvenida](#1-instructivo-de-bienvenida)
-  2. [Crear tu cuenta](#2-crear-tu-cuenta)
-  3. [Cargar tus ingredientes](#3-cargar-tus-ingredientes)
-  4. [Cargar costos indirectos](#4-cargar-costos-indirectos-opcional)
-  5. [Armar una receta](#5-armar-una-receta)
-  6. [Pantalla de Inicio](#6-pantalla-de-inicio)
-  7. [Cotizar un precio de venta](#7-cotizar-un-precio-de-venta)
-  8. [Panel de Rentabilidad](#8-panel-de-rentabilidad)
-  9. [Configuración](#9-configuración)
-  10. [Uso desde el celular](#10-uso-desde-el-celular)
 - [Cómo correr el proyecto](#cómo-correr-el-proyecto)
 - [Despliegue](#despliegue)
 - [Arquitectura y stack técnico](#arquitectura-y-stack-técnico)
@@ -49,13 +46,18 @@ sus propias recetas, ingredientes y cotizaciones.
 
 ---
 
-## Demo rápida
+## Instalarla en tu computadora
 
-La forma más rápida de probarla es entrar directamente a la app ya publicada:
+Sazón es una **PWA** (aplicación web progresiva): se instala como un programa
+más, con su ícono y su ventana propia.
 
-👉 **https://migarzabal024.github.io/sazon/**
+1. Abrí https://migarzabal024.github.io/sazon/ en **Google Chrome** o **Microsoft Edge**.
+2. Iniciá sesión y hacé clic en **«Instalar app»** (menú lateral), o en el
+   ícono de instalar que aparece a la derecha de la barra de direcciones.
+3. Listo: la app queda en tu escritorio / menú de inicio y abre sin conexión.
 
-Para correrla en tu máquina, ver [Cómo correr el proyecto](#cómo-correr-el-proyecto).
+> Los datos se guardan en el navegador con el que instalaste la app. Para
+> usar otro equipo hace falta el backend (ver [Roadmap](#roadmap)).
 
 ---
 
@@ -63,133 +65,79 @@ Para correrla en tu máquina, ver [Cómo correr el proyecto](#cómo-correr-el-pr
 
 ### 1. Instructivo de bienvenida
 
-Cada vez que se abre la app sin una sesión iniciada, aparece primero un
-instructivo tipo carrusel que explica qué hace Sazón: recetario, ingredientes,
-costos indirectos, cotizador y rentabilidad. Se navega con una flechita que
-desliza las pantallas de derecha a izquierda, o se puede saltar directamente.
+Al abrir la app sin sesión aparece un carrusel de 6 pantallas que explica los
+tres pilares y cómo se conectan. Se navega con la flechita (desliza de derecha
+a izquierda) o se puede saltar.
 
 <p align="center">
-  <img src="screenshots/01-onboarding-bienvenida.png" width="420" alt="Pantalla de bienvenida del instructivo">
-  <img src="screenshots/02-onboarding-recetario.png" width="420" alt="Instructivo explicando el recetario">
-</p>
-<p align="center">
-  <img src="screenshots/03-onboarding-final.png" width="420" alt="Última pantalla del instructivo, con el botón de confirmar">
+  <img src="screenshots/01-onboarding-pilares.png" width="420" alt="Bienvenida: los tres pilares">
+  <img src="screenshots/02-onboarding-stock.png" width="420" alt="Instructivo: control de stock">
 </p>
 
 ### 2. Crear tu cuenta
 
-Al confirmar el instructivo (o si tocás "Omitir"), se llega a la pantalla de
-acceso. Ahí se crea una cuenta con usuario y contraseña propios — no hace
-falta email ni verificación, es un registro simple pensado para el MVP.
+Usuario y contraseña propios. Cada cuenta nace con **57 ingredientes básicos
+precargados** (harina, azúcar, sal, aceites, lácteos, condimentos…) sin precio,
+para que solo tengas que completar lo que pagás.
 
 <p align="center">
-  <img src="screenshots/04-crear-cuenta.png" width="420" alt="Pantalla de creación de cuenta">
+  <img src="screenshots/03-crear-cuenta.png" width="420" alt="Crear cuenta">
 </p>
 
-### 3. Cargar tus ingredientes
+### 3. 📦 Control de stock
 
-Desde **Ingredientes** se registra lo que se compra: nombre, cantidad y
-unidad de compra, y el precio pagado. La app calcula sola el costo por
-gramo, mililitro o unidad — ese valor es el que después usa cualquier receta
-que incluya ese ingrediente.
+- **Existencias:** stock actual de cada insumo, stock mínimo y estado (OK, bajo
+  mínimo, sin stock). Botones **Entrada**, **Salida** y **Ajuste** por insumo.
+- **Entrada con compra:** si indicás proveedor y lo que pagaste, se guarda en
+  el historial de precios y **actualiza el costo** del insumo.
+- **Movimientos:** historial completo con fecha, motivo (compra, producción,
+  merma, ajuste de inventario…) y nota.
+- **Reabastecer:** lista de lo que está bajo el mínimo, con cantidad sugerida y
+  costo estimado de reposición.
 
 <p align="center">
-  <img src="screenshots/06-ingredientes-lista.png" width="760" alt="Listado de ingredientes cargados">
+  <img src="screenshots/06-stock-existencias.png" width="760" alt="Existencias">
+  <img src="screenshots/07-stock-movimientos.png" width="760" alt="Movimientos de stock">
+  <img src="screenshots/09-stock-reabastecer.png" width="760" alt="Lista de reabastecimiento">
 </p>
 
-Cada cuenta nueva (y las ya existentes, una sola vez) arranca con **57 ingredientes
-básicos precargados** — harinas, azúcares, sal, agua, lácteos, condimentos,
-verduras, etc. — con el precio en cero para que cada uno complete lo que
-realmente paga. Los que todavía no tienen precio se marcan con "Sin precio", y
-hay un buscador para encontrarlos rápido. El catálogo vive en
-[`src/catalog.ts`](src/catalog.ts).
+### 4. 📖 Recetarios
 
-Si más adelante cambia el precio de un ingrediente, alcanza con editarlo una
-vez: todas las recetas que lo usan recalculan su costo automáticamente.
-
-### 4. Cargar costos indirectos (opcional)
-
-Desde **Costos indirectos** se cargan gastos de producción que no son un
-ingrediente puntual (packaging, gas, mano de obra, alquiler prorrateado,
-etc.), ya sea como monto fijo por lote o como monto ya calculado por unidad.
+Cargá la receta con ingredientes, **rendimiento**, tiempo, **mano de obra
+(minutos)**, pasos y foto. El detalle muestra el costo por unidad, el stock
+disponible de cada ingrediente, un **registro de anotaciones y modificaciones**
+(con fecha) y el bloque **«Producir y descontar stock»**: elegís cuántos lotes
+y Sazón registra una salida por cada insumo usado.
 
 <p align="center">
-  <img src="screenshots/07-costos-indirectos.png" width="760" alt="Listado de costos indirectos cargados">
+  <img src="screenshots/05-receta-formulario.png" width="760" alt="Formulario de receta">
+  <img src="screenshots/04-receta-detalle.png" width="760" alt="Detalle de receta con anotaciones y producción">
 </p>
 
-### 5. Armar una receta
+### 5. 🧾 Cotización
 
-Cada receta guarda nombre, categoría, foto, tiempo de preparación,
-rendimiento (cuántas unidades da), la lista de ingredientes con sus
-cantidades, los costos indirectos que le correspondan y los pasos de
-preparación. El costo de producción (directo + indirecto, total y por
-unidad) se recalcula en vivo a medida que se completa el formulario.
+Cuatro pestañas:
+
+- **Cotizar venta:** elegís receta, cantidad pedida y cliente; Sazón calcula el
+  precio unitario sugerido según tu margen, impuestos y comisión del canal, el
+  total del pedido, tu ganancia y **qué insumos te faltan**. Guardás el
+  presupuesto.
+- **Precios de compra:** por insumo, cotizaciones y compras de distintos
+  proveedores; se marca la más barata y podés «usar este precio».
+- **Mano de obra y costos:** definís el valor de la hora de trabajo; se suma a
+  cada receta según sus minutos. También los costos indirectos (gas, luz, packaging…).
+- **Rentabilidad:** compara qué recetas convienen más.
 
 <p align="center">
-  <img src="screenshots/08-receta-formulario.png" width="760" alt="Formulario de carga de una receta, con el costo calculado en vivo">
+  <img src="screenshots/08-cotizacion-precios.png" width="760" alt="Precios de compra">
+  <img src="screenshots/11-mano-de-obra.png" width="760" alt="Mano de obra y costos">
+  <img src="screenshots/10-cotizar-pedido.png" width="760" alt="Cotizar un pedido">
 </p>
 
-Una vez guardada, la receta aparece en el recetario con su foto y su costo
-por unidad:
+### 6. Configuración
 
-<p align="center">
-  <img src="screenshots/09-recetario-grid.png" width="760" alt="Grilla del recetario con las recetas guardadas">
-</p>
-
-### 6. Pantalla de Inicio
-
-Es lo primero que se ve al entrar ya logueado: cuántas recetas, ingredientes
-y costos indirectos hay cargados, cuándo se guardó por última vez, y accesos
-directos a las últimas recetas.
-
-<p align="center">
-  <img src="screenshots/10-inicio-con-datos.png" width="760" alt="Pantalla de Inicio con el resumen de la cuenta">
-</p>
-
-### 7. Cotizar un precio de venta
-
-Desde **Cotizador** se elige una receta, un canal de venta (cada uno con su
-comisión) y el margen de ganancia deseado — sobre el costo o sobre el precio
-de venta. La app devuelve el precio sugerido, la ganancia neta por unidad, y
-ambos márgenes (sobre costo y sobre venta) por separado, porque son números
-distintos y es fácil confundirlos.
-
-<p align="center">
-  <img src="screenshots/11-cotizador.png" width="760" alt="Cotizador mostrando el precio sugerido y los márgenes">
-</p>
-
-También se puede forzar un precio manual y ver qué margen real queda con ese
-precio.
-
-### 8. Panel de Rentabilidad
-
-Compara todas las recetas ordenadas por margen, con un indicador visual de
-cuáles están por debajo del margen mínimo que se definió en Configuración.
-
-<p align="center">
-  <img src="screenshots/12-rentabilidad.png" width="760" alt="Panel de rentabilidad comparando recetas">
-</p>
-
-### 9. Configuración
-
-Moneda (multi-moneda), margen e impuesto por defecto, margen mínimo
-aceptable para las alertas, y los canales de venta con su comisión. Desde acá
-también se puede volver a ver el instructivo de bienvenida en cualquier
-momento.
-
-<p align="center">
-  <img src="screenshots/13-configuracion.png" width="760" alt="Pantalla de configuración">
-</p>
-
-### 10. Uso desde el celular
-
-La interfaz es responsive: en pantallas chicas el menú lateral se convierte
-en un botón de menú (offcanvas de Bootstrap) arriba a la izquierda.
-
-<p align="center">
-  <img src="screenshots/14-mobile-inicio.png" width="260" alt="Vista mobile de la pantalla de Inicio">
-  <img src="screenshots/15-mobile-menu.png" width="260" alt="Menú desplegable en la vista mobile">
-</p>
+Moneda, impuesto, margen por defecto, margen mínimo de alerta y canales de
+venta con su comisión.
 
 ---
 
@@ -270,6 +218,10 @@ sazon/
 ├── tsconfig.json
 ├── package.json
 ├── .github/workflows/deploy.yml  # build + deploy automático a GitHub Pages
+├── public/
+│   ├── manifest.webmanifest    # PWA: nombre, íconos, modo standalone
+│   ├── sw.js                   # service worker (modo sin conexión)
+│   └── icons/                  # íconos 192/512/maskable
 ├── src/
 │   ├── main.ts                 # punto de entrada: primer render + wireEvents
 │   ├── types.ts                # modelo de datos (Receta, Ingrediente, Config, etc.)
@@ -285,8 +237,9 @@ sazon/
 │   │   └── main.scss            # @import bootstrap + estilos propios
 │   └── views/                   # una función de render por pantalla
 │       ├── onboarding.ts, auth.ts, shell.ts, shared.ts
-│       ├── inicio.ts, recetario.ts, ingredientes.ts, costos.ts
-│       └── cotizador.ts, rentabilidad.ts, config.ts
+│       ├── inicio.ts, recetario.ts, ingredientes.ts, config.ts
+│       ├── stock.ts                 # pilar Control de stock
+│       └── cotizador.ts, precios.ts, costos.ts, rentabilidad.ts   # pilar Cotización
 ├── legacy/
 │   └── prototipo-original.html  # el prototipo de un solo archivo (HTML+CSS+JS) previo a esta reescritura, archivado como referencia
 ├── docs/
@@ -298,10 +251,12 @@ sazon/
 ## Cómo funciona el cálculo
 
 ```
-Costo directo   = Σ (cantidad de cada ingrediente × costo por unidad de ese ingrediente)
-Costo indirecto = Σ costos indirectos asignados a la receta (prorrateados si corresponde)
-Costo total     = Costo directo + Costo indirecto
-Costo por unidad = Costo total ÷ rendimiento de la receta
+Costo directo    = Σ (cantidad de cada ingrediente × precio vigente del insumo)
+Mano de obra     = minutos de la receta × valor de la hora ÷ 60
+Costo indirecto  = Σ costos indirectos asignados a la receta
+Costo por unidad = (Costo directo + Mano de obra + Costo indirecto) ÷ rendimiento
+
+Stock de un insumo = Σ de sus movimientos (entradas +, salidas −, ajustes)
 
 Precio de venta = (Costo por unidad + Ganancia deseada) ÷ (1 − % impuesto − % comisión del canal)
 ```
@@ -329,6 +284,7 @@ invertir en un backend propio. Concretamente:
   esto último ocurre).
 - No hay recuperación de contraseña ni verificación de email.
 - No hay registro de ventas reales todavía (solo cotización/simulación).
+- La instalación como app guarda los datos en el navegador con el que se instaló.
 
 Ninguna de estas limitaciones afecta la lógica de costeo ni la experiencia
 de uso — son, a propósito, lo último que falta antes de pasar a un backend
@@ -340,7 +296,8 @@ real.
       cualquier dispositivo.
 - [ ] Registro de ventas reales y comparación estimado vs. real.
 - [ ] Exportar cotizaciones como imagen/PDF para compartir con clientes.
-- [ ] Control de stock de ingredientes.
+- [x] Control de stock de ingredientes (entradas, salidas, mínimos, reabastecer).
+- [x] App instalable en computadoras (PWA).
 - [ ] Escalado de recetas (recalcular todo al producir el doble o la mitad).
 - [ ] Roles de equipo (empleados con permisos limitados).
 - [ ] Modo oscuro.

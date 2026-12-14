@@ -45,3 +45,15 @@ export function emptyState(icon: string, text: string): string {
     </div>
   `;
 }
+
+export function tabsHtml(tabs: { key: string; label: string; icon: string }[], active: string, action: string): string {
+  return `
+    <ul class="nav nav-tabs mb-3 flex-nowrap overflow-auto">
+      ${tabs.map((t) => `
+        <li class="nav-item">
+          <button type="button" class="nav-link text-nowrap ${t.key === active ? 'active' : ''}" data-action="${action}" data-tab="${t.key}">
+            <i class="bi ${t.icon} me-1"></i>${t.label}
+          </button>
+        </li>`).join('')}
+    </ul>`;
+}

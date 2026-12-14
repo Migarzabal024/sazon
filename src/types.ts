@@ -12,6 +12,7 @@ export interface Ingrediente {
   unidadCompra: UnidadMedida;
   cantidadCompra: number;
   precioCompra: number;
+  stockMinimo: number; // en unidades de compra (ej. kg)
 }
 
 export interface RecetaIngredienteLinea {
@@ -32,6 +33,52 @@ export interface Receta {
   indirectos: string[]; // ids de CostoIndirecto asignados
   pasos: string[];
   notas: string;
+  manoObraMin: number; // minutos de trabajo por lote
+  anotaciones: Anotacion[];
+}
+
+export interface Anotacion {
+  id: string;
+  fecha: number;
+  texto: string;
+}
+
+export type MovTipo = 'entrada' | 'salida' | 'ajuste';
+
+/** Movimiento de stock. `cantidad` va en unidades base (g/ml/unidad) y con signo. */
+export interface Movimiento {
+  id: string;
+  ingredienteId: string;
+  fecha: number;
+  tipo: MovTipo;
+  cantidad: number;
+  motivo: string;
+  nota: string;
+}
+
+export interface PrecioRegistro {
+  id: string;
+  ingredienteId: string;
+  proveedor: string;
+  fecha: number;
+  cantidad: number;
+  unidad: UnidadMedida;
+  precio: number;
+  tipo: 'cotizacion' | 'compra';
+}
+
+export interface Presupuesto {
+  id: string;
+  fecha: number;
+  cliente: string;
+  recetaId: string;
+  recetaNombre: string;
+  cantidad: number;
+  precioUnitario: number;
+  total: number;
+  costoTotal: number;
+  ganancia: number;
+  canal: string;
 }
 
 export interface CostoIndirecto {
@@ -54,6 +101,7 @@ export interface UserConfig {
   margenDefault: number;
   modoMargenDefault: ModoMargen;
   margenMinimo: number;
+  costoHoraManoObra: number;
   canales: CanalVenta[];
 }
 
@@ -68,6 +116,9 @@ export interface User {
   ingredientes: Ingrediente[];
   recetas: Receta[];
   costosIndirectos: CostoIndirecto[];
+  movimientos: Movimiento[];
+  precios: PrecioRegistro[];
+  presupuestos: Presupuesto[];
   meta?: UserMeta;
 }
 
@@ -79,6 +130,7 @@ export interface CostosReceta {
   directoTotal: number;
   directoPorUnidad: number;
   indirectoPorUnidad: number;
+  manoObraPorUnidad: number;
   costoPorUnidad: number;
 }
 
@@ -90,25 +142,46 @@ export interface ResultadoCotizacion {
   margenSobreVenta: number;
 }
 
-/** Borrador en edición: una receta, un ingrediente o un costo indirecto nuevo/existente. */
-export type DraftKind = 'receta' | 'ingrediente' | 'costo';
-
+/** Borrador en edición (formulario abierto). */
 export interface RecetaDraft extends Receta { type: 'receta'; }
 export interface IngredienteDraft extends Ingrediente { type: 'ingrediente'; }
 export interface CostoDraft extends CostoIndirecto { type: 'costo'; }
+export interface MovimientoDraft {
+  type: 'movimiento';
+  ingredienteId: string;
+  tipo: MovTipo;
+  cantidad: number;
+  unidad: UnidadMedida;
+  motivo: string;
+  nota: string;
+  precioTotal: number;
+  proveedor: string;
+}
+export interface PrecioDraft {
+  type: 'precio';
+  ingredienteId: string;
+  proveedor: string;
+  cantidad: number;
+  unidad: UnidadMedida;
+  precio: number;
+  tipoReg: 'cotizacion' | 'compra';
+  usar: boolean;
+}
 
-export type Draft = RecetaDraft | IngredienteDraft | CostoDraft | null;
+export type Draft = RecetaDraft | IngredienteDraft | CostoDraft | MovimientoDraft | PrecioDraft | null;
+
+export type ConfirmKind = 'receta' | 'ingrediente' | 'costo' | 'precio' | 'presupuesto';
 
 export interface ConfirmDeleteInfo {
-  kind: DraftKind;
+  kind: ConfirmKind;
   id: string;
   title: string;
   body: string;
 }
 
-export type ViewName =
-  | 'inicio' | 'recetario' | 'ingredientes' | 'costos'
-  | 'cotizador' | 'rentabilidad' | 'config';
+export type ViewName = 'inicio' | 'recetario' | 'cotizador' | 'stock' | 'config';
+export type TabCot = 'cotizar' | 'precios' | 'manoobra' | 'rentabilidad';
+export type TabStock = 'existencias' | 'movimientos' | 'reabastecer';
 
 export interface ViewState {
   name: ViewName;

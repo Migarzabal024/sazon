@@ -5,13 +5,16 @@ import { storageAvailable } from '../storage';
 
 export const NAV_ITEMS: { view: ViewName; label: string; icon: string }[] = [
   { view: 'inicio', label: 'Inicio', icon: 'bi-house-door' },
-  { view: 'recetario', label: 'Recetario', icon: 'bi-journal-richtext' },
-  { view: 'ingredientes', label: 'Ingredientes', icon: 'bi-egg-fried' },
-  { view: 'costos', label: 'Costos indirectos', icon: 'bi-credit-card-2-front' },
-  { view: 'cotizador', label: 'Cotizador', icon: 'bi-receipt-cutoff' },
-  { view: 'rentabilidad', label: 'Rentabilidad', icon: 'bi-bar-chart-line' },
+  { view: 'recetario', label: 'Recetarios', icon: 'bi-journal-richtext' },
+  { view: 'cotizador', label: 'Cotización', icon: 'bi-receipt-cutoff' },
+  { view: 'stock', label: 'Control de stock', icon: 'bi-box-seam' },
   { view: 'config', label: 'Configuración', icon: 'bi-gear' },
 ];
+
+function installBtn(): string {
+  if (!state.installEvent || state.installed) return '';
+  return `<button type="button" class="btn btn-sm btn-warning w-100 mb-2 fw-semibold" data-action="install-app"><i class="bi bi-download me-1"></i>Instalar app</button>`;
+}
 
 function navLinksHtml(extraClass = ''): string {
   return NAV_ITEMS.map((item) => `
@@ -34,6 +37,7 @@ export function renderShellChrome(contentHtml: string): string {
         <div class="brand-logo text-white h4 mb-4 px-2"><i class="bi bi-egg-fried me-1"></i>Sazón</div>
         <ul class="nav nav-pills flex-column gap-1 mb-auto">${navLinksHtml()}</ul>
         <div class="px-2 pt-3 border-top border-light border-opacity-25">
+          ${installBtn()}
           <div class="text-white-50 small mb-2 text-truncate"><i class="bi bi-person-circle me-1"></i>${esc(state.session)}</div>
           <button type="button" class="btn btn-sm btn-outline-light w-100" data-action="logout"><i class="bi bi-box-arrow-right me-1"></i>Salir</button>
         </div>
@@ -71,6 +75,7 @@ export function renderShellChrome(contentHtml: string): string {
       <div class="offcanvas-body">
         <ul class="nav nav-pills flex-column gap-1">${navLinksHtml()}</ul>
         <div class="pt-3 mt-3 border-top border-light border-opacity-25">
+          ${installBtn()}
           <div class="text-white-50 small mb-2 text-truncate"><i class="bi bi-person-circle me-1"></i>${esc(state.session)}</div>
         </div>
       </div>

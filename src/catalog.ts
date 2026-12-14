@@ -91,6 +91,7 @@ export function ingredientesBase(): Ingrediente[] {
     unidadCompra: unidad,
     cantidadCompra: cantidad,
     precioCompra: 0,
+    stockMinimo: 0,
   })));
 }
 

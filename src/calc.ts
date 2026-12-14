@@ -2,6 +2,7 @@
 // testear y de auditar, que es justo lo que importa en una app de plata.
 
 import type {
+  Movimiento, PrecioRegistro,
   Ingrediente, Receta, CostoIndirecto, CostosReceta, ResultadoCotizacion,
   UnidadMedida, FamiliaUnidad, ModoMargen,
 } from './types';
@@ -60,17 +61,20 @@ export function recetaCostos(
   receta: Receta,
   ingredientes: Ingrediente[],
   costosIndirectos: CostoIndirecto[],
+  costoHora = 0,
 ): CostosReceta {
   const ingMap = mapById(ingredientes);
   const ciMap = mapById(costosIndirectos);
   const directoTotal = recetaCostoDirectoTotal(receta, ingMap);
   const directoPorUnidad = directoTotal / (receta.rendimientoCantidad || 1);
   const indirectoPorUnidad = recetaCostoIndirectoPorUnidad(receta, ciMap);
+  const manoObraPorUnidad = ((receta.manoObraMin || 0) / 60 * (costoHora || 0)) / (receta.rendimientoCantidad || 1);
   return {
     directoTotal,
     directoPorUnidad,
     indirectoPorUnidad,
-    costoPorUnidad: directoPorUnidad + indirectoPorUnidad,
+    manoObraPorUnidad,
+    costoPorUnidad: directoPorUnidad + indirectoPorUnidad + manoObraPorUnidad,
   };
 }
 
@@ -106,4 +110,68 @@ export function calcularCotizacion(input: CotizacionInput): ResultadoCotizacion 
   const margenSobreVenta = precioFinal > 0 ? gananciaNeta / precioFinal : 0;
 
   return { precioFinal, netoRecibido, gananciaNeta, margenSobreCosto, margenSobreVenta };
+}
+
+// ---------------------------------------------------------------------
+// Stock y precios de compra
+// ---------------------------------------------------------------------
+
+/** Stock actual por insumo (en unidades base), calculado desde los movimientos. */
+export function stockMap(movs: Movimiento[]): Record<string, number> {
+  const m: Record<string, number> = {};
+  for (const mv of movs) m[mv.ingredienteId] = (m[mv.ingredienteId] || 0) + mv.cantidad;
+  return m;
+}
+
+export function formatNumero(n: number): string {
+  return n.toLocaleString('es-AR', { maximumFractionDigits: 2 });
+}
+
+/** Formatea una cantidad base con la unidad más legible (1500 g -> "1,5 kg"). */
+export function formatCantidad(base: number, family: FamiliaUnidad): string {
+  const abs = Math.abs(base);
+  if (family === 'peso') return abs >= 1000 ? `${formatNumero(base / 1000)} kg` : `${formatNumero(base)} g`;
+  if (family === 'volumen') return abs >= 1000 ? `${formatNumero(base / 1000)} l` : `${formatNumero(base)} ml`;
+  return `${formatNumero(base)} u.`;
+}
+
+export function stockMinimoBase(ing: Ingrediente): number {
+  return (ing.stockMinimo || 0) * (UNIT_TO_BASE[ing.unidadCompra] || 1);
+}
+
+export type EstadoStock = 'ok' | 'bajo' | 'sin' | 'negativo' | 'libre';
+
+export function estadoStock(ing: Ingrediente, stockBase: number): EstadoStock {
+  if (stockBase < 0) return 'negativo';
+  const min = stockMinimoBase(ing);
+  if (min <= 0) return 'libre';
+  if (stockBase <= 0) return 'sin';
+  if (stockBase < min) return 'bajo';
+  return 'ok';
+}
+
+/** Costo por unidad base de un registro de precio. */
+export function costoBaseRegistro(r: PrecioRegistro): number {
+  const base = r.cantidad * (UNIT_TO_BASE[r.unidad] || 1);
+  return base ? r.precio / base : 0;
+}
+
+/** Mejor (más barato) registro de precio de un insumo, si hay. */
+export function mejorRegistro(precios: PrecioRegistro[], ingredienteId: string): PrecioRegistro | null {
+  let best: PrecioRegistro | null = null;
+  for (const r of precios) {
+    if (r.ingredienteId !== ingredienteId || !r.precio) continue;
+    if (!best || costoBaseRegistro(r) < costoBaseRegistro(best)) best = r;
+  }
+  return best;
+}
+
+/** Insumos que necesita una receta para N lotes, en unidades base. */
+export function requerimientos(receta: Receta, lotes: number): { ingredienteId: string; base: number }[] {
+  const acc: Record<string, number> = {};
+  for (const l of receta.ingredientes || []) {
+    if (!l.ingredienteId) continue;
+    acc[l.ingredienteId] = (acc[l.ingredienteId] || 0) + (l.cantidad || 0) * (UNIT_TO_BASE[l.unidad] || 1) * lotes;
+  }
+  return Object.entries(acc).map(([ingredienteId, base]) => ({ ingredienteId, base }));
 }

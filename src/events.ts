@@ -1,15 +1,17 @@
-import { state, currentUser, uid, ONBOARDING_SLIDES } from './state';
-import type { Receta, ConfirmDeleteInfo, ViewName } from './types';
+import { state, currentUser, uid, resetUi, costosDe, ONBOARDING_SLIDES } from './state';
+import type { Receta, ConfirmDeleteInfo, ViewName, TabCot, TabStock, Movimiento } from './types';
 import { createUser, saveSession } from './storage';
 import { setPath } from './path';
 import { clampNum } from './utils';
-import { defaultUnitFor } from './calc';
+import { defaultUnitFor, UNIT_TO_BASE, requerimientos, stockMap, calcularCotizacion } from './calc';
 import { handlePhoto } from './photo';
 import { render, goto, showToast, persist } from './render';
 import { updateOnboardDOM } from './views/onboarding';
 import { blankReceta } from './views/recetario';
 import { blankIngrediente } from './views/ingredientes';
 import { blankCosto } from './views/costos';
+import { blankMovimiento, MOTIVOS } from './views/stock';
+import { blankPrecio } from './views/precios';
 
 function appEl(): HTMLElement {
   return document.getElementById('app')!;
@@ -134,9 +136,19 @@ function performDelete(): void {
   const info = state.confirmDelete;
   const u = currentUser();
   if (!info || !u) return;
-  if (info.kind === 'receta') u.recetas = u.recetas.filter((r) => r.id !== info.id);
-  if (info.kind === 'ingrediente') u.ingredientes = u.ingredientes.filter((i) => i.id !== info.id);
+  if (info.kind === 'receta') {
+    u.recetas = u.recetas.filter((r) => r.id !== info.id);
+    if (state.ui.recetaVerId === info.id) state.ui.recetaVerId = null;
+  }
+  if (info.kind === 'ingrediente') {
+    u.ingredientes = u.ingredientes.filter((i) => i.id !== info.id);
+    u.movimientos = u.movimientos.filter((m) => m.ingredienteId !== info.id);
+    u.precios = u.precios.filter((p) => p.ingredienteId !== info.id);
+    if (state.ui.precioIns === info.id) state.ui.precioIns = null;
+  }
   if (info.kind === 'costo') u.costosIndirectos = u.costosIndirectos.filter((c) => c.id !== info.id);
+  if (info.kind === 'precio') u.precios = u.precios.filter((p) => p.id !== info.id);
+  if (info.kind === 'presupuesto') u.presupuestos = u.presupuestos.filter((p) => p.id !== info.id);
   persist();
   state.confirmDelete = null;
   render();
@@ -202,12 +214,29 @@ function onClick(e: Event): void {
       state.view = 'inicio';
       state.draft = null;
       state.drawerOpen = false;
+      resetUi();
       render();
       break;
+
+    case 'tab-cot':
+      state.view = 'cotizador'; state.ui.tabCot = actionEl.dataset.tab as TabCot; state.draft = null; render(); break;
+    case 'tab-stock':
+      state.view = 'stock'; state.ui.tabStock = actionEl.dataset.tab as TabStock; state.draft = null; render(); break;
+    case 'install-app': {
+      const ev = state.installEvent;
+      if (ev) {
+        ev.prompt().finally(() => { state.installEvent = null; render(); });
+      }
+      break;
+    }
 
     // --- Recetas ---------------------------------------------------------
     case 'receta-new':
       state.view = 'recetario'; state.draft = blankReceta(); render(); break;
+    case 'receta-ver':
+      state.view = 'recetario'; state.draft = null; state.ui.recetaVerId = id ?? null; state.ui.lotes = 1; state.ui.nuevaNota = ''; render(); break;
+    case 'receta-volver':
+      state.ui.recetaVerId = null; render(); break;
     case 'receta-edit': {
       const r = u?.recetas.find((x) => x.id === id);
       if (r) {
@@ -232,6 +261,7 @@ function onClick(e: Event): void {
       if (i >= 0) u.recetas[i] = receta; else u.recetas.push(receta);
       persist();
       state.draft = null;
+      state.ui.recetaVerId = receta.id;
       showToast('Receta guardada.');
       break;
     }
@@ -281,12 +311,48 @@ function onClick(e: Event): void {
       break;
     }
 
-    // --- Ingredientes -------------------------------------------------
+    case 'receta-nota-add': {
+      const r = u?.recetas.find((x) => x.id === id);
+      const texto = state.ui.nuevaNota.trim();
+      if (!r) break;
+      if (!texto) { showToast('Escribí la anotación primero.'); break; }
+      r.anotaciones.push({ id: uid(), fecha: Date.now(), texto });
+      state.ui.nuevaNota = '';
+      persist(); render(); break;
+    }
+    case 'receta-nota-del': {
+      const r = u?.recetas.find((x) => x.id === id);
+      if (r && index !== undefined) { r.anotaciones.splice(index, 1); persist(); render(); }
+      break;
+    }
+    case 'receta-cotizar':
+      if (id) { state.cotizador.recetaId = id; state.view = 'cotizador'; state.ui.tabCot = 'cotizar'; state.draft = null; render(); }
+      break;
+    case 'receta-producir': {
+      const r = u?.recetas.find((x) => x.id === id);
+      const lotes = state.ui.lotes;
+      if (!u || !r || !(lotes > 0)) break;
+      const now = Date.now();
+      let n = 0;
+      for (const q of requerimientos(r, lotes)) {
+        if (!u.ingredientes.some((i) => i.id === q.ingredienteId) || q.base <= 0) continue;
+        u.movimientos.push({
+          id: uid(), ingredienteId: q.ingredienteId, fecha: now, tipo: 'salida', cantidad: -q.base,
+          motivo: 'Uso en producción', nota: `${r.nombre} × ${lotes} lote${lotes === 1 ? '' : 's'}`,
+        });
+        n++;
+      }
+      persist();
+      showToast(`Producción registrada: se descontaron ${n} insumo${n === 1 ? '' : 's'} del stock.`);
+      break;
+    }
+
+    // --- Ingredientes / insumos
     case 'ingrediente-new':
-      state.view = 'ingredientes'; state.draft = blankIngrediente(); render(); break;
+      state.view = 'stock'; state.ui.tabStock = 'existencias'; state.draft = blankIngrediente(); render(); break;
     case 'ingrediente-edit': {
       const ing = u?.ingredientes.find((x) => x.id === id);
-      if (ing) { state.view = 'ingredientes'; state.draft = { ...ing, type: 'ingrediente' }; render(); }
+      if (ing) { state.view = 'stock'; state.ui.tabStock = 'existencias'; state.draft = { ...ing, type: 'ingrediente' }; render(); }
       break;
     }
     case 'ingrediente-cancel':
@@ -306,16 +372,16 @@ function onClick(e: Event): void {
     }
     case 'ingrediente-delete': {
       const ing = u?.ingredientes.find((x) => x.id === id);
-      if (ing) askDelete({ kind: 'ingrediente', id: ing.id, title: 'Eliminar ingrediente', body: `¿Eliminar "${ing.nombre}"? Las recetas que lo usan quedarán sin ese ingrediente.` });
+      if (ing) askDelete({ kind: 'ingrediente', id: ing.id, title: 'Eliminar ingrediente', body: `¿Eliminar "${ing.nombre}"? Se borran también sus movimientos y precios. Las recetas que lo usan quedarán sin ese ingrediente.` });
       break;
     }
 
     // --- Costos indirectos ----------------------------------------------
     case 'costo-new':
-      state.view = 'costos'; state.draft = blankCosto(); render(); break;
+      state.view = 'cotizador'; state.ui.tabCot = 'manoobra'; state.draft = blankCosto(); render(); break;
     case 'costo-edit': {
       const c = u?.costosIndirectos.find((x) => x.id === id);
-      if (c) { state.view = 'costos'; state.draft = { ...c, type: 'costo' }; render(); }
+      if (c) { state.view = 'cotizador'; state.ui.tabCot = 'manoobra'; state.draft = { ...c, type: 'costo' }; render(); }
       break;
     }
     case 'costo-cancel':
@@ -336,6 +402,118 @@ function onClick(e: Event): void {
     case 'costo-delete': {
       const c = u?.costosIndirectos.find((x) => x.id === id);
       if (c) askDelete({ kind: 'costo', id: c.id, title: 'Eliminar costo indirecto', body: `¿Eliminar "${c.nombre}"? Las recetas que lo tengan asignado dejarán de calcularlo.` });
+      break;
+    }
+
+    // --- Movimientos de stock ---------------------------------------------
+    case 'mov-new':
+      if (id) {
+        state.view = 'stock'; state.ui.tabStock = 'existencias';
+        state.draft = blankMovimiento(id, (actionEl.dataset.tipo as Movimiento['tipo']) || 'entrada');
+        render();
+      }
+      break;
+    case 'mov-cancel':
+      state.draft = null; render(); break;
+    case 'mov-save': {
+      const d = state.draft;
+      if (!u || !d || d.type !== 'movimiento') break;
+      const ing = u.ingredientes.find((i) => i.id === d.ingredienteId);
+      if (!ing) break;
+      if (!(d.cantidad >= 0) || (d.tipo !== 'ajuste' && d.cantidad === 0)) { showToast('Ingresá una cantidad.'); break; }
+      const base = d.cantidad * UNIT_TO_BASE[d.unidad];
+      const actual = stockMap(u.movimientos)[ing.id] || 0;
+      const now = Date.now();
+      let delta = base;
+      if (d.tipo === 'salida') delta = -base;
+      if (d.tipo === 'ajuste') delta = base - actual;
+      if (d.tipo === 'ajuste' && delta === 0) { state.draft = null; showToast('El stock ya coincidía con el conteo.'); break; }
+      u.movimientos.push({
+        id: uid(), ingredienteId: ing.id, fecha: now, tipo: d.tipo, cantidad: delta,
+        motivo: d.tipo === 'ajuste' ? MOTIVOS.ajuste[0] : d.motivo, nota: d.nota.trim(),
+      });
+      if (d.tipo === 'entrada' && d.precioTotal > 0) {
+        u.precios.push({
+          id: uid(), ingredienteId: ing.id, proveedor: d.proveedor.trim(), fecha: now,
+          cantidad: d.cantidad, unidad: d.unidad, precio: d.precioTotal, tipo: 'compra',
+        });
+        ing.cantidadCompra = d.cantidad; ing.unidadCompra = d.unidad; ing.precioCompra = d.precioTotal;
+      }
+      persist();
+      state.draft = null;
+      showToast('Movimiento registrado.');
+      break;
+    }
+
+    // --- Precios de compra ----------------------------------------------------
+    case 'precio-new':
+      if (id) { state.view = 'cotizador'; state.ui.tabCot = 'precios'; state.draft = blankPrecio(id); render(); }
+      break;
+    case 'precio-cancel':
+      state.draft = null; render(); break;
+    case 'precio-hist':
+      state.ui.precioIns = state.ui.precioIns === id ? null : (id ?? null); render(); break;
+    case 'precio-save': {
+      const d = state.draft;
+      if (!u || !d || d.type !== 'precio') break;
+      const ing = u.ingredientes.find((i) => i.id === d.ingredienteId);
+      if (!ing) break;
+      if (!(d.precio > 0) || !(d.cantidad > 0)) { showToast('Ingresá cantidad y precio.'); break; }
+      u.precios.push({
+        id: uid(), ingredienteId: ing.id, proveedor: d.proveedor.trim(), fecha: Date.now(),
+        cantidad: d.cantidad, unidad: d.unidad, precio: d.precio, tipo: d.tipoReg,
+      });
+      if (d.usar) { ing.cantidadCompra = d.cantidad; ing.unidadCompra = d.unidad; ing.precioCompra = d.precio; }
+      state.ui.precioIns = ing.id;
+      persist();
+      state.draft = null;
+      showToast('Precio guardado.');
+      break;
+    }
+    case 'precio-use': {
+      const reg = u?.precios.find((p) => p.id === id);
+      const ing = reg && u?.ingredientes.find((i) => i.id === reg.ingredienteId);
+      if (reg && ing) {
+        ing.cantidadCompra = reg.cantidad; ing.unidadCompra = reg.unidad; ing.precioCompra = reg.precio;
+        persist(); showToast('Precio vigente actualizado.');
+      }
+      break;
+    }
+    case 'precio-delete': {
+      const reg = u?.precios.find((p) => p.id === id);
+      if (reg) askDelete({ kind: 'precio', id: reg.id, title: 'Eliminar registro de precio', body: 'Se borra solo del historial; el precio vigente del insumo no cambia.' });
+      break;
+    }
+
+    // --- Presupuestos -------------------------------------------------------------
+    case 'presupuesto-guardar': {
+      const c = state.cotizador;
+      const r = u?.recetas.find((x) => x.id === c.recetaId);
+      if (!u || !r) break;
+      const costos = costosDe(r);
+      const canal = u.config.canales.find((x) => x.id === c.canalId) ?? u.config.canales[0];
+      const res = calcularCotizacion({
+        costoPorUnidad: costos.costoPorUnidad,
+        margenPct: c.margen ?? u.config.margenDefault,
+        modoMargen: c.modoMargen ?? u.config.modoMargenDefault,
+        impuestoPct: c.impuesto ?? u.config.impuestoDefault,
+        comisionPct: canal ? canal.comision : 0,
+        precioManual: c.precioManual.trim() === '' ? null : clampNum(c.precioManual, 0),
+      });
+      if (!(c.cantidad > 0) || isNaN(res.precioFinal)) { showToast('Revisá la cantidad y el margen.'); break; }
+      u.presupuestos.push({
+        id: uid(), fecha: Date.now(), cliente: c.cliente.trim(), recetaId: r.id, recetaNombre: r.nombre,
+        cantidad: c.cantidad, precioUnitario: res.precioFinal, total: res.precioFinal * c.cantidad,
+        costoTotal: costos.costoPorUnidad * c.cantidad, ganancia: res.gananciaNeta * c.cantidad,
+        canal: canal ? canal.nombre : '',
+      });
+      persist();
+      showToast('Presupuesto guardado.');
+      break;
+    }
+    case 'presupuesto-delete': {
+      const p = u?.presupuestos.find((x) => x.id === id);
+      if (p) askDelete({ kind: 'presupuesto', id: p.id, title: 'Eliminar presupuesto', body: `¿Eliminar el presupuesto de "${p.recetaNombre}"${p.cliente ? ' para ' + p.cliente : ''}?` });
       break;
     }
 

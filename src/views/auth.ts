@@ -11,7 +11,7 @@ export function renderAuth(): string {
           <div class="text-center mb-4">
             <div class="onboard-icon mx-auto" style="background:rgba(47,75,60,.1);color:#2F4B3C;"><i class="bi bi-egg-fried"></i></div>
             <h1 class="brand-logo h3 mb-1">Sazón</h1>
-            <p class="text-muted small mb-0">Tu recetario y el costeo de tu producción</p>
+            <p class="text-muted small mb-0">Recetarios, cotización y control de stock</p>
           </div>
 
           ${!storageAvailable ? `
