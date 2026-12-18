@@ -165,7 +165,7 @@ function renderCotizar(): string {
         </div>
 
         <div class="card shadow-sm mb-3 border-success">
-          <div class="card-header bg-success text-white fw-semibold">Presupuesto del pedido: ${cantidad} ${esc(receta.rendimientoUnidad)}</div>
+          <div class="card-header bg-success text-white fw-semibold">Presupuesto del pedido: ${cantidad === 1 ? '1 unidad' : cantidad + ' ' + esc(receta.rendimientoUnidad)}</div>
           <div class="card-body">
             <div class="d-flex justify-content-between mb-1"><span>Total a cobrar</span><strong class="fs-5">${money(total)}</strong></div>
             <div class="d-flex justify-content-between small mb-1"><span>Costo total de producción</span><strong>${money(costoTotal)}</strong></div>

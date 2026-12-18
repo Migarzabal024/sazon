@@ -1,5 +1,6 @@
 import { currentUser } from '../state';
 import { CURRENCIES, esc } from '../utils';
+import { hayDemo } from '../demo';
 
 export function renderConfig(): string {
   const u = currentUser();
@@ -61,6 +62,15 @@ export function renderConfig(): string {
       </div>
 
       <div class="col-lg-6">
+        <div class="card shadow-sm mb-3">
+          <div class="card-header bg-white fw-semibold">Datos de ejemplo (demo)</div>
+          <div class="card-body">
+            <p class="small text-muted">Cargá 3 recetas, compras, stock y un presupuesto de ejemplo para probar todas las pantallas. Se pueden borrar sin tocar tus datos reales.</p>
+            ${hayDemo(u)
+              ? '<button type="button" class="btn btn-outline-danger btn-sm" data-action="demo-clear"><i class="bi bi-trash me-1"></i>Borrar datos de ejemplo</button>'
+              : '<button type="button" class="btn btn-success btn-sm" data-action="demo-load"><i class="bi bi-play-circle me-1"></i>Cargar datos de ejemplo</button>'}
+          </div>
+        </div>
         <div class="card shadow-sm mb-3">
           <div class="card-header bg-white fw-semibold d-flex align-items-center justify-content-between">
             Canales de venta

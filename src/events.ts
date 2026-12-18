@@ -5,6 +5,7 @@ import { setPath } from './path';
 import { clampNum } from './utils';
 import { defaultUnitFor, UNIT_TO_BASE, requerimientos, stockMap, calcularCotizacion } from './calc';
 import { handlePhoto } from './photo';
+import { cargarDemo, borrarDemo } from './demo';
 import { render, goto, showToast, persist } from './render';
 import { updateOnboardDOM } from './views/onboarding';
 import { blankReceta } from './views/recetario';
@@ -530,6 +531,12 @@ function onClick(e: Event): void {
       performDelete(); break;
 
     // --- Configuración --------------------------------------------------
+    case 'demo-load':
+      if (u) { cargarDemo(u); persist(); goto('inicio'); showToast('Datos de ejemplo cargados. ¡A probar!'); }
+      break;
+    case 'demo-clear':
+      if (u) { borrarDemo(u); persist(); render(); showToast('Datos de ejemplo borrados.'); }
+      break;
     case 'config-add-canal':
       if (u) { u.config.canales.push({ id: uid(), nombre: 'Nuevo canal', comision: 0 }); persist(); render(); }
       break;

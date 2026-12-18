@@ -14,6 +14,7 @@ export function renderInicio(): string {
   const recientes = [...u.recetas].slice(-3).reverse();
   const ultimosMov = [...u.movimientos].reverse().slice(0, 5);
 
+  const sinDatos = u.recetas.length === 0;
   const savedLine = (u.meta && u.meta.lastSavedAt)
     ? `Guardado ${timeAgo(u.meta.lastSavedAt)} en este equipo.`
     : `Todavía no guardaste nada en este equipo. En cuanto cargues una receta o un movimiento de stock, va a quedar guardado acá.`;
@@ -34,6 +35,10 @@ export function renderInicio(): string {
 
   return `
     <h1 class="h3 mb-1">¡Hola! Este es tu taller</h1>
+    ${sinDatos ? `<div class="alert alert-warning d-flex flex-wrap align-items-center gap-2 justify-content-between mb-3">
+      <div><strong>¿Querés probar la app?</strong> Cargá recetas, compras y stock de ejemplo para recorrer todas las pantallas. Después los borrás con un clic.</div>
+      <button type="button" class="btn btn-success btn-sm" data-action="demo-load"><i class="bi bi-play-circle me-1"></i>Cargar demo</button>
+    </div>` : ''}
     <div class="alert alert-light border small mb-4"><i class="bi bi-hdd me-1"></i>${savedLine}</div>
 
     <div class="row g-3 mb-4">

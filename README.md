@@ -87,6 +87,10 @@ nace con **57 ingredientes básicos precargados** (harina, azúcar, sal,
 aceites, lácteos, condimentos…) sin precio, para que solo completes lo que
 pagás. El instructivo queda disponible en el botón **«Ver instructivo»** del menú.
 
+> 💡 **Para probar rápido:** en *Inicio* (o en *Configuración*) hacé clic en
+> **«Cargar demo»**: se cargan 3 recetas, compras, stock y un presupuesto de
+> ejemplo. Después se borran con **«Borrar datos de ejemplo»** sin tocar tus datos.
+
 ### 3. 📦 Control de stock
 
 - **Existencias:** stock actual de cada insumo, stock mínimo y estado (OK, bajo

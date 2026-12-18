@@ -86,19 +86,19 @@ function renderExistencias(): string {
     ${list.length === 0 ? emptyState('bi-box', 'No hay insumos que coincidan.') : `
     <div class="table-responsive">
       <table class="table table-hover align-middle bg-white">
-        <thead><tr><th>Insumo</th><th>Stock actual</th><th>Mínimo</th><th>Estado</th><th class="text-end">Registrar</th></tr></thead>
+        <thead><tr><th>Insumo</th><th>Stock actual</th><th class="d-none d-md-table-cell">Mínimo</th><th class="d-none d-md-table-cell">Estado</th><th class="text-end">Registrar</th></tr></thead>
         <tbody>
           ${list.map((ing) => {
             const fam = UNIT_FAMILY[ing.unidadCompra];
             const st = stock[ing.id] || 0;
             return `<tr>
-              <td>${esc(ing.nombre)}</td>
+              <td>${esc(ing.nombre)}<div class="d-md-none mt-1">${estadoBadge(ing, st)}</div></td>
               <td><strong>${formatCantidad(st, fam)}</strong></td>
-              <td class="text-muted">${ing.stockMinimo ? formatCantidad(stockMinimoBase(ing), fam) : '—'}</td>
-              <td>${estadoBadge(ing, st)}</td>
+              <td class="text-muted d-none d-md-table-cell">${ing.stockMinimo ? formatCantidad(stockMinimoBase(ing), fam) : '—'}</td>
+              <td class="d-none d-md-table-cell">${estadoBadge(ing, st)}</td>
               <td class="text-end text-nowrap">
-                <button type="button" class="btn btn-sm btn-outline-success" data-action="mov-new" data-id="${ing.id}" data-tipo="entrada" title="Entrada"><i class="bi bi-box-arrow-in-down"></i> Entrada</button>
-                <button type="button" class="btn btn-sm btn-outline-danger" data-action="mov-new" data-id="${ing.id}" data-tipo="salida" title="Salida"><i class="bi bi-box-arrow-up"></i> Salida</button>
+                <button type="button" class="btn btn-sm btn-outline-success" data-action="mov-new" data-id="${ing.id}" data-tipo="entrada" title="Entrada" aria-label="Entrada"><i class="bi bi-box-arrow-in-down"></i><span class="d-none d-md-inline"> Entrada</span></button>
+                <button type="button" class="btn btn-sm btn-outline-danger" data-action="mov-new" data-id="${ing.id}" data-tipo="salida" title="Salida" aria-label="Salida"><i class="bi bi-box-arrow-up"></i><span class="d-none d-md-inline"> Salida</span></button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-action="mov-new" data-id="${ing.id}" data-tipo="ajuste" title="Ajustar al conteo real"><i class="bi bi-sliders"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-action="ingrediente-edit" data-id="${ing.id}" title="Editar insumo"><i class="bi bi-pencil"></i></button>
                 <button type="button" class="btn btn-sm btn-outline-secondary" data-action="ingrediente-delete" data-id="${ing.id}" title="Eliminar insumo"><i class="bi bi-trash"></i></button>

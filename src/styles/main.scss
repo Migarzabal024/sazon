@@ -185,3 +185,13 @@ body {
 @media (max-width: 991.98px) {
   .app-sidebar { display: none; }
 }
+
+// Pestañas: en pantallas angostas se deslizan en horizontal en vez de cortarse.
+.nav-tabs {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scrollbar-width: none;
+  &::-webkit-scrollbar { display: none; }
+  .nav-link { white-space: nowrap; }
+}
